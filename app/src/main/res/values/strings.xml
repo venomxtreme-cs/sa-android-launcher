@@ -17,18 +17,19 @@
 
 	<string name="new_update">Update available!</string>
 	<string name="cstrike_game_check">Please, remove \"-game\" from command line arguments.</string>
-	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run Source Advanced.</string>
+	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run VX Client.</string>
 
 	<!-- New About dialog stuff -->
 	<string name="about_links" translatable="false">
-		• Welcome To Source Advanced\n
+		• Welcome To Counter-Strike Source\n
 	</string>
 	<string name="about_authors">
 		<b>Source Engine Android port made by:</b>\n
 		• nillerusr\n
 		• jusic\n
-		<b>Source Advanced made by:</b>\n
-		• <a href="https://youtube.com/@moha_kun">PowerSiderS.X DARK (KiLiDARK)</a>\n
+		<b>Protocol PC Support made by:</b>\n
+		• <a href="https://www.youtube.com/@vxmohamedytofficials">VX MOHAMED (aka VXCS)</a>\n
+		• <a href="https://www.youtube.com/@moha_kun">PowerSiderS.X DARK (KiLiDARK)</a>\n
 	</string>
 	<string name="about_copyright">
 		<b><u>Not for commercial purposes.</u></b>\n

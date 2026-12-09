@@ -27,7 +27,7 @@ android {
 		minSdk 24
 		targetSdk 29
 		versionCode getBuildNum()
-		versionName "V2"
+		versionName "Protocol 25"
 	}
 
 	sourceSets {
