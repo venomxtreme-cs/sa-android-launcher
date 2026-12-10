@@ -603,7 +603,7 @@ public final class SteamCm
         body.field(5, CLIENT_PACKAGE_VERSION);
         body.string(6, "english");
         body.field(7, EOSTYPE_ANDROID);
-        body.bool(8, true);
+        body.bool(8, accessToken == null || accessToken.isEmpty());
         body.bytes(30, machineId());
 
         if (accessToken != null && !accessToken.isEmpty())

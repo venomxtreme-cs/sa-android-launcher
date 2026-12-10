@@ -98,6 +98,12 @@
 			android:text="SIGN IN" />
 
 		<Button
+			android:id="@+id/steam_weblogin"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="SIGN IN WITH STEAM WEB PAGE" />
+
+		<Button
 			android:id="@+id/steam_show"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"

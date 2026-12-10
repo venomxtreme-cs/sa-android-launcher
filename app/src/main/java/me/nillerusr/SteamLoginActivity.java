@@ -1,6 +1,7 @@
 package me.nillerusr;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,6 +26,8 @@ import java.io.File;
 public class SteamLoginActivity extends Activity
 {
     public static final String EXTRA_GAME_PATH = "game_path";
+
+    private static final int REQUEST_WEB_LOGIN = 71;
 
     private EditText accountField;
     private EditText passwordField;
@@ -96,6 +99,17 @@ public class SteamLoginActivity extends Activity
             }
         });
 
+        findViewById(R.id.steam_weblogin).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                Intent intent = new Intent(SteamLoginActivity.this, SteamWebLoginActivity.class);
+                intent.putExtra(SteamWebLoginActivity.EXTRA_GAME_PATH, gameDir.getAbsolutePath());
+                startActivityForResult(intent, REQUEST_WEB_LOGIN);
+            }
+        });
+
         findViewById(R.id.steam_show).setOnClickListener(new View.OnClickListener()
         {
             @Override
@@ -112,6 +126,19 @@ public class SteamLoginActivity extends Activity
                 passwordField.setSelection(passwordField.getText().length());
             }
         });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data)
+    {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQUEST_WEB_LOGIN && resultCode == RESULT_OK)
+        {
+            setStatus(SteamAuth.getStatus());
+            setResult(RESULT_OK);
+            finish();
+        }
     }
 
     private void setStatus(final String text)

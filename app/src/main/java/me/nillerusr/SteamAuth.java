@@ -7,8 +7,14 @@ import android.os.Looper;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileReader;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
 
 /**
  * Owns the phone's Steam session and keeps a fresh app ownership ticket on disk.
@@ -18,11 +24,12 @@ import java.io.FileReader;
  * the ticket is always minted by a session that is still alive, which is the
  * whole reason a replayed PC ticket was refused after ~100 s.
  *
- * Credentials come from the sign-in screen (SharedPreferences "steam"), with
- * /sdcard/srceng/steam_login.txt as a fallback for scripted installs:
- *   line 1: account name
- *   line 2: password
- *   line 3: Steam Guard code (optional)
+ * Two ways in:
+ *   - the Steam web page in a WebView, which leaves a refresh token behind.
+ *     Preferred: the password never touches this app, and Steam Guard, captcha
+ *     and device confirmation are all handled by Steam's own form.
+ *   - account + password typed into the sign-in screen, for when the web flow
+ *     is not available.
  */
 public final class SteamAuth
 {
@@ -32,6 +39,11 @@ public final class SteamAuth
     private static final String PREF_ACCOUNT = "account";
     private static final String PREF_PASSWORD = "password";
     private static final String PREF_GUARD = "guard";
+    private static final String PREF_STEAMID = "steamid";
+    private static final String PREF_REFRESH = "refresh_token";
+
+    private static final String TOKEN_URL =
+            "https://api.steampowered.com/IAuthenticationService/GenerateAccessTokenForApp/v1/";
 
     private static volatile Thread worker;
     private static volatile String status = "not started";
@@ -60,6 +72,15 @@ public final class SteamAuth
         editor.apply();
     }
 
+    public static void storeToken(Context context, String steamId, String refreshToken)
+    {
+        SharedPreferences.Editor editor = context.getSharedPreferences(PREF_NAME, 0).edit();
+        editor.putString(PREF_STEAMID, steamId);
+        editor.putString(PREF_REFRESH, refreshToken);
+        editor.remove(PREF_PASSWORD);
+        editor.apply();
+    }
+
     public static void clearCredentials(Context context)
     {
         context.getSharedPreferences(PREF_NAME, 0).edit().clear().apply();
@@ -81,8 +102,111 @@ public final class SteamAuth
         return new String[] { account, password, guard != null ? guard : "" };
     }
 
+    /** { steamid, refresh token } from preferences, or null. */
+    public static String[] storedToken(Context context)
+    {
+        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, 0);
+        String steamId = prefs.getString(PREF_STEAMID, "");
+        String refresh = prefs.getString(PREF_REFRESH, "");
+        if (steamId == null || steamId.isEmpty() || refresh == null || refresh.isEmpty())
+            return null;
+        return new String[] { steamId, refresh };
+    }
+
+    public static boolean hasSavedLogin(Context context)
+    {
+        return storedToken(context) != null || storedCredentials(context) != null;
+    }
+
+    public static boolean hasFreshTicket(File gameDir)
+    {
+        File ticket = new File(new File(gameDir, "cstrike"), "steamticket.bin");
+        return ticket.exists() && ticket.length() > 8
+                && System.currentTimeMillis() - ticket.lastModified() < 600000L;
+    }
+
     //----------------------------------------------------------------------------------------
-    // One-shot sign-in from the login screen: logon, mint, write the blob.
+    // Refresh token -> access token
+    //----------------------------------------------------------------------------------------
+
+    /**
+     * Steam hands out a refresh token to its own web pages. The CM logon wants
+     * an access token (ClientLogon field 108), so this is the exchange that
+     * bridges the two - the same call the desktop client makes after a web
+     * sign-in.
+     */
+    public static String exchangeRefreshToken(String steamId, String refreshToken)
+            throws java.io.IOException
+    {
+        String body = "steamid=" + URLEncoder.encode(steamId, "UTF-8")
+                + "&refresh_token=" + URLEncoder.encode(refreshToken, "UTF-8")
+                + "&renewal_type=0";
+
+        HttpURLConnection connection = null;
+        InputStream stream = null;
+        try
+        {
+            connection = (HttpURLConnection) new URL(TOKEN_URL).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type",
+                    "application/x-www-form-urlencoded");
+            connection.setRequestProperty("User-Agent", "Valve/Steam HTTP Client 1.0");
+
+            OutputStream out = connection.getOutputStream();
+            try
+            {
+                out.write(body.getBytes("UTF-8"));
+                out.flush();
+            }
+            finally
+            {
+                out.close();
+            }
+
+            int code = connection.getResponseCode();
+            stream = code == 200 ? connection.getInputStream() : connection.getErrorStream();
+
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream(2048);
+            if (stream != null)
+            {
+                byte[] chunk = new byte[1024];
+                int read;
+                while ((read = stream.read(chunk)) > 0 && buffer.size() < 65536)
+                    buffer.write(chunk, 0, read);
+            }
+
+            String text = buffer.toString("UTF-8");
+            if (code != 200)
+                throw new java.io.IOException("token exchange HTTP " + code + ": " + text);
+
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("\"access_token\"\\s*:\\s*\"([^\"]+)\"")
+                    .matcher(text);
+            if (!matcher.find())
+                throw new java.io.IOException("token exchange gave no access_token: " + text);
+
+            return matcher.group(1);
+        }
+        finally
+        {
+            try
+            {
+                if (stream != null)
+                    stream.close();
+            }
+            catch (java.io.IOException ignored)
+            {
+            }
+            if (connection != null)
+                connection.disconnect();
+        }
+    }
+
+    //----------------------------------------------------------------------------------------
+    // One-shot sign-in from the password screen
     //----------------------------------------------------------------------------------------
     public static String signIn(Context context, File gameDir, String account, String password, String guard)
     {
@@ -98,7 +222,7 @@ public final class SteamAuth
             }
             if (result.steamId == 0)
             {
-                status = "sign-in failed: " + result.message;
+                status = "sign-in failed - " + result.message;
                 return status;
             }
 
@@ -112,10 +236,44 @@ public final class SteamAuth
         }
         catch (Exception e)
         {
-            String reason = e.getClass().getSimpleName();
-            if (e.getMessage() != null && !e.getMessage().isEmpty())
-                reason += ": " + e.getMessage();
-            status = "sign-in failed - " + reason;
+            status = "sign-in failed - " + reason(e);
+            return status;
+        }
+        finally
+        {
+            cm.close();
+        }
+    }
+
+    //----------------------------------------------------------------------------------------
+    // One-shot sign-in from the web page
+    //----------------------------------------------------------------------------------------
+    public static String signInWithToken(Context context, File gameDir, String steamId, String refreshToken)
+    {
+        SteamCm cm = new SteamCm();
+        try
+        {
+            String accessToken = exchangeRefreshToken(steamId, refreshToken);
+            SteamCm.LogonResult result = cm.logon(null, null, null, accessToken);
+
+            if (result.steamId == 0)
+            {
+                status = "web sign-in failed - " + result.message;
+                return status;
+            }
+
+            byte[] ticket = cm.requestOwnershipTicket();
+            SteamCm.writeTicketFile(gameDir, cm.buildConnectBlob(ticket));
+
+            mintedSteamId = result.steamId;
+            storeToken(context, Long.toString(result.steamId), refreshToken);
+            status = "signed in " + result.steamId + " via Steam web, ticket "
+                    + ticket.length + " bytes";
+            return status;
+        }
+        catch (Exception e)
+        {
+            status = "web sign-in failed - " + reason(e);
             return status;
         }
         finally
@@ -130,31 +288,35 @@ public final class SteamAuth
     /** Starts the session once; safe to call on every activity create. */
     public static void ensure(final Context context, final String gamePath)
     {
-        String[] credentials = storedCredentials(context);
-        if (credentials == null)
-        {
-            String[] fromFile = readCredentialsFile(new File(gamePath != null ? gamePath : "/sdcard/srceng"));
-            if (fromFile == null)
-                return;
-            credentials = fromFile;
-        }
+        final File gameDir = new File(gamePath != null ? gamePath : "/sdcard/srceng");
 
-        final String signature = credentials[0] + '\u0000' + credentials[1] + '\u0000' + credentials[2];
+        String[] token = storedToken(context);
+        String[] credentials = token == null ? storedCredentials(context) : null;
+
+        if (token == null && credentials == null)
+            credentials = readCredentialsFile(gameDir);
+
+        if (token == null && credentials == null)
+            return;
+
+        final String signature = token != null
+                ? "token:" + token[0]
+                : "pass:" + credentials[0] + '\u0000' + credentials[1] + '\u0000' + credentials[2];
+
         if (worker != null && worker.isAlive() && signature.equals(activeSignature))
             return;
 
         activeSignature = signature;
-        final File gameDir = new File(gamePath != null ? gamePath : "/sdcard/srceng");
-        final String account = credentials[0];
-        final String password = credentials[1];
-        final String guard = credentials[2];
+
+        final String[] tokenCopy = token;
+        final String[] credentialsCopy = credentials;
 
         Thread thread = new Thread(new Runnable()
         {
             @Override
             public void run()
             {
-                runSession(context, gameDir, account, password, guard);
+                runSession(context, gameDir, tokenCopy, credentialsCopy);
             }
         }, "SteamCM");
         thread.setDaemon(true);
@@ -162,13 +324,23 @@ public final class SteamAuth
         thread.start();
     }
 
-    private static void runSession(Context context, File gameDir, String account,
-                                   String password, String guard)
+    private static void runSession(Context context, File gameDir, String[] token, String[] credentials)
     {
         SteamCm cm = new SteamCm();
         try
         {
-            SteamCm.LogonResult result = cm.logon(account, password, guard, null);
+            SteamCm.LogonResult result;
+
+            if (token != null)
+            {
+                status = "exchanging web token";
+                String accessToken = exchangeRefreshToken(token[0], token[1]);
+                result = cm.logon(null, null, null, accessToken);
+            }
+            else
+            {
+                result = cm.logon(credentials[0], credentials[1], credentials[2], null);
+            }
 
             if (result.needsGuardCode)
             {
@@ -206,7 +378,7 @@ public final class SteamAuth
         }
         catch (Exception e)
         {
-            status = "Steam session failed: " + e;
+            status = "Steam session failed: " + reason(e);
         }
         finally
         {
@@ -243,11 +415,12 @@ public final class SteamAuth
         return false;
     }
 
-    public static boolean hasFreshTicket(File gameDir)
+    private static String reason(Exception e)
     {
-        File ticket = new File(new File(gameDir, "cstrike"), "steamticket.bin");
-        return ticket.exists() && ticket.length() > 8
-                && System.currentTimeMillis() - ticket.lastModified() < 600000L;
+        String text = e.getClass().getSimpleName();
+        if (e.getMessage() != null && !e.getMessage().isEmpty())
+            text += ": " + e.getMessage();
+        return text;
     }
 
     private static String[] readCredentialsFile(File gameDir)

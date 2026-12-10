@@ -135,7 +135,7 @@ public class LauncherActivity extends Activity
 		// ticket keeps refreshing itself and this screen stays out of the way.
 		SteamAuth.ensure( this, GamePath.getText().toString() );
 
-		if( SteamAuth.storedCredentials( this ) == null )
+		if( !SteamAuth.hasSavedLogin( this ) )
 			openSteamLogin();
 
 		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
@@ -225,7 +225,7 @@ public class LauncherActivity extends Activity
 
 		// No saved account and nothing on disk: send them to the sign-in screen
 		// rather than launching an engine that cannot authenticate.
-		if( SteamAuth.storedCredentials( this ) == null
+		if( !SteamAuth.hasSavedLogin( this )
 				&& !SteamAuth.hasFreshTicket( new File( gamePath ) ) )
 		{
 			openSteamLogin();
