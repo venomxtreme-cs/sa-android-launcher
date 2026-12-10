@@ -95,6 +95,23 @@ public class SteamLoginActivity extends Activity
                 finish();
             }
         });
+
+        findViewById(R.id.steam_show).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                // Autofill and IME prediction both lie quietly; let the eye check it.
+                boolean hidden = (passwordField.getInputType()
+                        & android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0;
+                passwordField.setInputType(hidden
+                        ? android.text.InputType.TYPE_CLASS_TEXT
+                                | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                        : android.text.InputType.TYPE_CLASS_TEXT
+                                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                passwordField.setSelection(passwordField.getText().length());
+            }
+        });
     }
 
     private void setStatus(final String text)

@@ -535,6 +535,55 @@ public final class SteamCm
         return -1;
     }
 
+    /** CMsgClientLogOnResponse field 10 - a finer reason than the plain EResult. */
+    private static int parseEresultExtended(byte[] body)
+    {
+        try
+        {
+            SteamProto.Reader reader = new SteamProto.Reader(body);
+            while (reader.hasMore())
+            {
+                int tag = reader.readTag();
+                int field = reader.field(tag);
+                int wire = reader.wireType(tag);
+                if (field == 10 && wire == 0)
+                    return (int) reader.readVarint();
+                reader.skip(wire);
+            }
+        }
+        catch (RuntimeException ignored)
+        {
+        }
+        return 0;
+    }
+
+    /** Turns an EResult into something a person can act on. */
+    private static String describe(int eresult, int extended, String account, int passwordLength)
+    {
+        switch (eresult)
+        {
+            case 5:
+                return "Steam says the account or password is wrong (EResult 5). "
+                        + "Sent account '" + account + "', password " + passwordLength
+                        + " chars. The account must be the login name, not the profile name.";
+            case 3:
+                return "Steam rejected the logon as malformed (EResult 3"
+                        + (extended > 0 ? ", extended " + extended : "") + ")";
+            case 2:
+                return "logon failed (EResult 2"
+                        + (extended > 0 ? ", extended " + extended : "") + ")";
+            case 84:
+                return "too many attempts, Steam is rate limiting this IP (EResult 84) - wait";
+            case 85:
+                return "Steam throttled the logon (EResult 85) - wait a minute";
+            case 27:
+                return "this account is banned from logging in here (EResult 27)";
+            default:
+                return "logon failed: EResult " + eresult
+                        + (extended > 0 ? " (extended " + extended + ")" : "");
+        }
+    }
+
     //----------------------------------------------------------------------------------------
     // Public API
     //----------------------------------------------------------------------------------------
@@ -578,18 +627,21 @@ public final class SteamCm
 
         CmMessage response = waitFor(EMSG_CLIENT_LOGON_RESPONSE, jobId, 30000);
         int eresult = parseEresult(response.body);
+        int extended = parseEresultExtended(response.body);
 
         if (response.headerSteamId != 0)
             steamId = response.headerSteamId;
         if (response.headerSessionId != 0)
             sessionId = response.headerSessionId;
 
-        // EResult 63 = AccountLoginDeniedNeedTwoFactor
-        if (eresult == 63)
-            return new LogonResult(0, accountName, true, "Steam Guard code required");
+        // EResult 63 = AccountLoginDeniedNeedTwoFactor, 65 = NeedTwoFactorCode.
+        if (eresult == 63 || eresult == 65)
+            return new LogonResult(0, accountName, true,
+                    "Steam Guard code required (EResult " + eresult + ")");
 
         if (eresult != 1)
-            return new LogonResult(0, accountName, false, "logon failed: EResult " + eresult);
+            return new LogonResult(0, accountName, false, describe(eresult, extended, accountName,
+                    password != null ? password.length() : 0));
 
         if (steamId == 0)
             return new LogonResult(0, accountName, false, "logon returned no SteamID");
