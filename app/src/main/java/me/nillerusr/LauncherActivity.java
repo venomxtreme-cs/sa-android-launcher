@@ -208,6 +208,13 @@ public class LauncherActivity extends Activity
 
 		saveSettings( editor );
 
+		// The Steam auth ticket is minted on this device, from this device's own
+		// CM session, and written to cstrike/steamticket.bin - the engine reads
+		// it through cl_steamticket_file.  Nothing here needs a PC.
+		SteamAuth.ensure( this, GamePath.getText().toString() );
+		if( !SteamAuth.waitForTicket( new java.io.File( GamePath.getText().toString() ), 12000 ) )
+			System.out.println( "[steamcm] starting without a fresh ticket: " + SteamAuth.getStatus() );
+
 		Intent intent = new Intent( LauncherActivity.this, SDLActivity.class );
 		intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
 		intent = prepareIntent( intent );
