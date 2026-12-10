@@ -41,6 +41,7 @@ public final class SteamAuth
     private static final String PREF_GUARD = "guard";
     private static final String PREF_STEAMID = "steamid";
     private static final String PREF_REFRESH = "refresh_token";
+    private static final String PREF_ACCESS = "access_token";
 
     private static final String TOKEN_URL =
             "https://api.steampowered.com/IAuthenticationService/GenerateAccessTokenForApp/v1/";
@@ -72,11 +73,19 @@ public final class SteamAuth
         editor.apply();
     }
 
-    public static void storeToken(Context context, String steamId, String refreshToken)
+    public static void storeToken(Context context, String steamId, String accessToken, String refreshToken)
     {
         SharedPreferences.Editor editor = context.getSharedPreferences(PREF_NAME, 0).edit();
         editor.putString(PREF_STEAMID, steamId);
-        editor.putString(PREF_REFRESH, refreshToken);
+        if (accessToken != null && !accessToken.isEmpty())
+            editor.putString(PREF_ACCESS, accessToken);
+        else
+            editor.remove(PREF_ACCESS);
+        if (refreshToken != null && !refreshToken.isEmpty())
+            editor.putString(PREF_REFRESH, refreshToken);
+        else
+            editor.remove(PREF_REFRESH);
+
         editor.remove(PREF_PASSWORD);
         editor.apply();
     }
@@ -102,15 +111,26 @@ public final class SteamAuth
         return new String[] { account, password, guard != null ? guard : "" };
     }
 
-    /** { steamid, refresh token } from preferences, or null. */
+    /**
+     * { steamid, access token, refresh token }; access or refresh may be null
+     * but never both. Null only when nothing is stored.
+     */
     public static String[] storedToken(Context context)
     {
         SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, 0);
         String steamId = prefs.getString(PREF_STEAMID, "");
+        String access = prefs.getString(PREF_ACCESS, "");
         String refresh = prefs.getString(PREF_REFRESH, "");
-        if (steamId == null || steamId.isEmpty() || refresh == null || refresh.isEmpty())
+
+        if (steamId == null || steamId.isEmpty())
             return null;
-        return new String[] { steamId, refresh };
+
+        boolean hasAccess = access != null && !access.isEmpty();
+        boolean hasRefresh = refresh != null && !refresh.isEmpty();
+        if (!hasAccess && !hasRefresh)
+            return null;
+
+        return new String[] { steamId, hasAccess ? access : null, hasRefresh ? refresh : null };
     }
 
     public static boolean hasSavedLogin(Context context)
@@ -248,13 +268,42 @@ public final class SteamAuth
     //----------------------------------------------------------------------------------------
     // One-shot sign-in from the web page
     //----------------------------------------------------------------------------------------
-    public static String signInWithToken(Context context, File gameDir, String steamId, String refreshToken)
+    public static String signInWithToken(Context context, File gameDir, String steamId,
+                                         String accessToken, String refreshToken)
     {
         SteamCm cm = new SteamCm();
         try
         {
-            String accessToken = exchangeRefreshToken(steamId, refreshToken);
-            SteamCm.LogonResult result = cm.logon(null, null, null, accessToken);
+            SteamCm.LogonResult result = null;
+
+            if (accessToken != null && !accessToken.isEmpty())
+            {
+                // Steam's own cookie token is already an access token; this is
+                // the same value the desktop client puts in field 108.
+                result = cm.logon(null, null, null, accessToken);
+                status = "logon with cookie token: " + result.message;
+                if (result.steamId == 0)
+                {
+                    System.out.println("[steamcm] cookie token refused: " + result.message);
+                    cm.close();
+                    cm = new SteamCm();
+                    result = null;
+                }
+            }
+
+            if (result == null)
+            {
+                if (refreshToken == null || refreshToken.isEmpty())
+                {
+                    status = "web sign-in failed - cookie token refused and no refresh token";
+                    return status;
+                }
+
+                String access = exchangeRefreshToken(steamId, refreshToken);
+                result = cm.logon(null, null, null, access);
+                if (result.steamId != 0)
+                    accessToken = access;
+            }
 
             if (result.steamId == 0)
             {
@@ -266,7 +315,7 @@ public final class SteamAuth
             SteamCm.writeTicketFile(gameDir, cm.buildConnectBlob(ticket));
 
             mintedSteamId = result.steamId;
-            storeToken(context, Long.toString(result.steamId), refreshToken);
+            storeToken(context, Long.toString(result.steamId), accessToken, refreshToken);
             status = "signed in " + result.steamId + " via Steam web, ticket "
                     + ticket.length + " bytes";
             return status;
@@ -333,9 +382,13 @@ public final class SteamAuth
 
             if (token != null)
             {
-                status = "exchanging web token";
-                String accessToken = exchangeRefreshToken(token[0], token[1]);
-                result = cm.logon(null, null, null, accessToken);
+                String access = token[1];
+                if (access == null || access.isEmpty())
+                {
+                    status = "exchanging web token";
+                    access = exchangeRefreshToken(token[0], token[2]);
+                }
+                result = cm.logon(null, null, null, access);
             }
             else
             {

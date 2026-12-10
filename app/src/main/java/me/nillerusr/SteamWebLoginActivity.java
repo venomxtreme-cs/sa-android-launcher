@@ -134,6 +134,10 @@ public class SteamWebLoginActivity extends Activity
                 "https://store.steampowered.com",
         };
 
+        String steamId = null;
+        String accessToken = null;
+        String refreshToken = null;
+
         for (String host : hosts)
         {
             String header = cookies.getCookie(host);
@@ -148,44 +152,74 @@ public class SteamWebLoginActivity extends Activity
                     continue;
 
                 String name = entry.substring(0, equals);
-                // Steam has shipped this cookie as steamRefresh_steam and as
-                // plain steamRefresh; both carry steamid<sep>token.
-                if (!name.equals("steamRefresh_steam") && !name.equals("steamRefresh"))
-                    continue;
-
                 String value = android.net.Uri.decode(entry.substring(equals + 1));
 
-                int split = value.indexOf("|||");
-                int width = 3;
-                if (split <= 0)
+                // steamLoginSecure carries steamid<sep>accessToken - the same
+                // access token ClientLogon field 108 takes, no exchange needed.
+                if (name.equals("steamLoginSecure") && accessToken == null)
                 {
-                    split = value.indexOf("||");
-                    width = 2;
-                }
-                if (split <= 0)
-                {
-                    System.out.println("[steamweb] refresh cookie on " + host
-                            + " has no steamid separator");
+                    int split = separator(value);
+                    if (split > 0 && split + 2 < value.length())
+                    {
+                        steamId = value.substring(0, split);
+                        accessToken = value.substring(split + width(value, split));
+                    }
                     continue;
                 }
 
-                final String steamId = value.substring(0, split);
-                final String refreshToken = value.substring(split + width);
-                if (steamId.isEmpty() || refreshToken.isEmpty())
-                    continue;
-
-                System.out.println("[steamweb] refresh token found on " + host
-                        + " for " + steamId);
-
-                exchanging = true;
-                harvestInBackground(steamId, refreshToken);
-                return true;
+                // steamRefresh_steam carries steamid<sep>refreshToken.
+                if ((name.equals("steamRefresh_steam") || name.equals("steamRefresh"))
+                        && refreshToken == null)
+                {
+                    int split = separator(value);
+                    if (split > 0 && split + 2 < value.length())
+                    {
+                        if (steamId == null)
+                            steamId = value.substring(0, split);
+                        refreshToken = value.substring(split + width(value, split));
+                    }
+                }
             }
         }
-        return false;
+
+        if (steamId == null || (accessToken == null && refreshToken == null))
+            return false;
+
+        System.out.println("[steamweb] harvest for " + steamId
+                + " access=" + (accessToken != null)
+                + " refresh=" + (refreshToken != null));
+        System.out.println("[steamweb] access prefix " + prefix(accessToken)
+                + ", refresh prefix " + prefix(refreshToken));
+
+        exchanging = true;
+        harvestInBackground(steamId, accessToken, refreshToken);
+        return true;
     }
 
-    private void harvestInBackground(final String steamId, final String refreshToken)
+    /** Index of the steamid separator, either ||| or ||, or -1. */
+    private static int separator(String value)
+    {
+        int triple = value.indexOf("|||");
+        if (triple > 0)
+            return triple;
+        return value.indexOf("||");
+    }
+
+    private static int width(String value, int split)
+    {
+        return value.startsWith("|||", split) ? 3 : 2;
+    }
+
+    /** First six characters only - enough to tell a JWT from a hex blob. */
+    private static String prefix(String value)
+    {
+        if (value == null || value.isEmpty())
+            return "none";
+        return value.length() <= 6 ? value : value.substring(0, 6) + "...(" + value.length() + ")";
+    }
+
+    private void harvestInBackground(final String steamId, final String accessToken,
+                                     final String refreshToken)
     {
         handler.postDelayed(new Runnable()
         {
@@ -202,7 +236,7 @@ public class SteamWebLoginActivity extends Activity
             public void run()
             {
                 final String result = SteamAuth.signInWithToken(
-                        SteamWebLoginActivity.this, gameDir, steamId, refreshToken);
+                        SteamWebLoginActivity.this, gameDir, steamId, accessToken, refreshToken);
 
                 handler.post(new Runnable()
                 {
