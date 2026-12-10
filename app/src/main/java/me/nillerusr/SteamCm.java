@@ -49,11 +49,157 @@ public final class SteamCm
     private static final int CLIENT_PACKAGE_VERSION = 1771;
     private static final int EOSTYPE_ANDROID = 16;
 
-    private static final String[] CM_HOSTS = {
-            "cm0-steam.steampowered.com",
-            "cm1-steam.steampowered.com",
-            "cm2-steam.steampowered.com",
+    /**
+     * Steam hands out CM endpoints per cell through ISteamDirectory; the old
+     * static cmN-steam.steampowered.com names no longer resolve anywhere. The
+     * list below is only a seed for the case where the directory itself is
+     * unreachable - the real connect always asks for a fresh list first.
+     */
+    private static final String[][] CM_SEEDS = {
+            { "cmp1-lhr1.steamserver.net", "27019" },
+            { "cmp2-lhr1.steamserver.net", "27019" },
+            { "cmp1-lhr1.steamserver.net", "27020" },
+            { "cmp2-lhr1.steamserver.net", "27020" },
     };
+
+    private static final String CM_DIRECTORY =
+            "https://api.steampowered.com/ISteamDirectory/GetCMListForConnect/v1"
+                    + "?cellid=0&cmtype=websockets";
+
+    private static volatile String[][] cachedEndpoints;
+
+    /** { host, port } pairs, freshest available, directory first then seeds. */
+    private static String[][] cmEndpoints()
+    {
+        String[][] cached = cachedEndpoints;
+        if (cached != null)
+            return cached;
+
+        java.util.ArrayList<String[]> endpoints = new java.util.ArrayList<String[]>();
+
+        java.net.HttpURLConnection connection = null;
+        InputStream stream = null;
+        try
+        {
+            java.net.URL url = new java.net.URL(CM_DIRECTORY);
+            connection = (java.net.HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            connection.setRequestProperty("User-Agent", "Valve/Steam HTTP Client 1.0");
+
+            if (connection.getResponseCode() != 200)
+                throw new IOException("directory HTTP " + connection.getResponseCode());
+
+            stream = connection.getInputStream();
+            ByteArrayOutputStream body = new ByteArrayOutputStream(4096);
+            byte[] chunk = new byte[2048];
+            while (body.size() < 65536)
+            {
+                int read = stream.read(chunk);
+                if (read < 0)
+                    break;
+                body.write(chunk, 0, read);
+            }
+
+            java.util.regex.Matcher matcher = java.util.regex.Pattern
+                    .compile("\"endpoint\"\\s*:\\s*\"([^\"]+)\"")
+                    .matcher(body.toString("UTF-8"));
+
+            while (matcher.find() && endpoints.size() < 8)
+            {
+                String endpoint = matcher.group(1);
+                int colon = endpoint.lastIndexOf(':');
+                if (colon <= 0)
+                    continue;
+                endpoints.add(new String[] {
+                        endpoint.substring(0, colon),
+                        endpoint.substring(colon + 1) });
+            }
+
+            status("directory " + endpoints.size() + " endpoints");
+        }
+        catch (Exception discoveryFailure)
+        {
+            status("directory failed (" + discoveryFailure + "), using seeds");
+        }
+        finally
+        {
+            try
+            {
+                if (stream != null)
+                    stream.close();
+            }
+            catch (IOException ignored)
+            {
+            }
+            if (connection != null)
+                connection.disconnect();
+        }
+
+        if (endpoints.isEmpty())
+        {
+            cachedEndpoints = CM_SEEDS;
+            return CM_SEEDS;
+        }
+
+        String[][] result = endpoints.toArray(new String[endpoints.size()][]);
+        cachedEndpoints = result;
+        return result;
+    }
+
+    private void connect() throws IOException
+    {
+        String[][] endpoints = cmEndpoints();
+        IOException last = null;
+        StringBuilder tried = new StringBuilder();
+
+        for (String[] endpoint : endpoints)
+        {
+            String host = endpoint[0];
+            int port;
+            try
+            {
+                port = Integer.parseInt(endpoint[1]);
+            }
+            catch (NumberFormatException badPort)
+            {
+                continue;
+            }
+
+            try
+            {
+                status("connecting " + host + ":" + port);
+
+                SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+                SSLSocket s = (SSLSocket) factory.createSocket();
+                s.connect(new InetSocketAddress(host, port), 15000);
+                s.setSoTimeout(20000);
+                s.startHandshake();
+
+                in = s.getInputStream();
+                out = s.getOutputStream();
+                socket = s;
+
+                handshake(host, port);
+                status("connected " + host + ":" + port);
+                return;
+            }
+            catch (IOException e)
+            {
+                last = e;
+                tried.append(host).append(':').append(port).append(' ')
+                        .append(e.getClass().getSimpleName());
+                if (e.getMessage() != null)
+                    tried.append('(').append(e.getMessage()).append(')');
+                tried.append("; ");
+                closeQuietly();
+            }
+        }
+
+        throw new IOException("no CM reachable: "
+                + (tried.length() > 0 ? tried.toString() : "empty endpoint list"),
+                last != null ? last : new IOException("none"));
+    }
 
     /** Outcome of a logon attempt. */
     public static final class LogonResult
@@ -97,46 +243,17 @@ public final class SteamCm
     private int sessionId;
     private long nextJobId;
 
-    private void connect() throws IOException
-    {
-        IOException last = null;
-        for (String host : CM_HOSTS)
-        {
-            try
-            {
-                status("connecting " + host);
-                SSLSocketFactory factory = (SSLSocketFactory) SSLSocketFactory.getDefault();
-                SSLSocket s = (SSLSocket) factory.createSocket();
-                s.connect(new InetSocketAddress(host, 443), 15000);
-                s.setSoTimeout(20000);
-                s.startHandshake();
-
-                in = s.getInputStream();
-                out = s.getOutputStream();
-                socket = s;
-
-                handshake(host);
-                status("connected");
-                return;
-            }
-            catch (IOException e)
-            {
-                last = e;
-                closeQuietly();
-            }
-        }
-        throw last != null ? last : new IOException("no CM host reachable");
-    }
-
-    private void handshake(String host) throws IOException
+    private void handshake(String host, int port) throws IOException
     {
         byte[] nonce = new byte[16];
         random.nextBytes(nonce);
         String key = android.util.Base64.encodeToString(nonce, android.util.Base64.NO_WRAP);
 
+        String hostHeader = port == 443 ? host : host + ":" + port;
+
         String request =
                 "GET /cmsocket/ HTTP/1.1\r\n" +
-                "Host: " + host + "\r\n" +
+                "Host: " + hostHeader + "\r\n" +
                 "Upgrade: websocket\r\n" +
                 "Connection: Upgrade\r\n" +
                 "Sec-WebSocket-Key: " + key + "\r\n" +

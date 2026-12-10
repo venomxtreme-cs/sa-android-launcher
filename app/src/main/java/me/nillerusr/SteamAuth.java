@@ -112,7 +112,10 @@ public final class SteamAuth
         }
         catch (Exception e)
         {
-            status = "sign-in failed: " + e;
+            String reason = e.getClass().getSimpleName();
+            if (e.getMessage() != null && !e.getMessage().isEmpty())
+                reason += ": " + e.getMessage();
+            status = "sign-in failed - " + reason;
             return status;
         }
         finally
