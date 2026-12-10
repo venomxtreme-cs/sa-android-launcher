@@ -151,25 +151,36 @@ public class LauncherActivity extends Activity
 	}
 
 	//----------------------------------------------------------------------------------------
-	// No-Steam defaults
+	// Cookie-shape defaults
 	//
 	// The engine has its own identity ladder (cl_customsteamid_mode) and its own
-	// ticket source (cl_steamticket_file).  When no credential file is present
-	// nothing will ever mint cstrike/steamticket.bin, so point the engine at the
-	// LAN identity and leave the ticket URL empty.  Written once, marked, and
-	// never touched again so a hand edit survives.
+	// ticket source (cl_steamticket_url / cl_steamticket_file).  Auto (0) is the
+	// shape that plays BOTH server families: it starts with the real ticket and
+	// walks down to the LAN identity when a server will not take one.  Pinning a
+	// fixed shape disables the ladder, which is why no-Steam play used to break
+	// ticket servers.
+	//
+	// /sdcard/srceng/steam_agent.txt holds the ticket agent URL on its first
+	// line.  When present it is written into the block, so dropping that file on
+	// the device turns ticket servers on without touching the game console.
+	// The block is rewritten on every launch so a stale URL never survives.
 	//----------------------------------------------------------------------------------------
 	private void writeNoSteamDefaults( String gamePath )
 	{
 		if ( gamePath == null || gamePath.isEmpty() )
 			return;
 
-		final String marker = "// vx-no-steam-defaults";
-		final String block =
-				marker + "\n" +
-				"cl_steamticket_url \"\"\n" +
-				"cl_customsteamid_mode 5\n" +
-				"// end vx-no-steam-defaults\n";
+		final String begin = "// vx-cookie-defaults begin";
+		final String end = "// vx-cookie-defaults end";
+
+		String agentUrl = readAgentUrl();
+
+		StringBuilder block = new StringBuilder();
+		block.append( begin ).append( '\n' );
+		block.append( "cl_customsteamid_mode 0\n" );
+		block.append( "cl_steamticket_autoretry 1\n" );
+		block.append( "cl_steamticket_url \"" ).append( agentUrl ).append( "\"\n" );
+		block.append( end ).append( '\n' );
 
 		try
 		{
@@ -183,19 +194,27 @@ public class LauncherActivity extends Activity
 
 			File autoexec = new File( cfgDir, "autoexec.cfg" );
 
-			// Already patched: leave the file alone.
+			StringBuilder kept = new StringBuilder();
 			if ( autoexec.isFile() )
 			{
 				RandomAccessFile raf = new RandomAccessFile( autoexec, "r" );
 				try
 				{
 					long len = raf.length();
-					if ( len > 0 && len < 512 * 1024 )
+					if ( len > 0 && len <= 512 * 1024 )
 					{
 						byte[] data = new byte[(int) len];
 						raf.readFully( data );
-						if ( new String( data, "UTF-8" ).contains( marker ) )
-							return;
+
+						boolean inside = false;
+						for ( String line : new String( data, "UTF-8" ).split( "\n", -1 ) )
+						{
+							String trimmed = line.trim();
+							if ( trimmed.equals( begin ) ) { inside = true; continue; }
+							if ( trimmed.equals( end ) ) { inside = false; continue; }
+							if ( !inside )
+								kept.append( line ).append( '\n' );
+						}
 					}
 				}
 				finally
@@ -204,11 +223,12 @@ public class LauncherActivity extends Activity
 				}
 			}
 
-			FileOutputStream out = new FileOutputStream( autoexec, true );
+			kept.append( '\n' ).append( block );
+
+			FileOutputStream out = new FileOutputStream( autoexec, false );
 			try
 			{
-				out.write( "\n".getBytes( "UTF-8" ) );
-				out.write( block.getBytes( "UTF-8" ) );
+				out.write( kept.toString().getBytes( "UTF-8" ) );
 				out.flush();
 			}
 			finally
@@ -218,8 +238,51 @@ public class LauncherActivity extends Activity
 		}
 		catch ( IOException | SecurityException e )
 		{
-			Log.w( TAG, "no-steam defaults skipped: " + e );
+			Log.w( TAG, "cookie defaults skipped: " + e );
 		}
+	}
+
+	// First non-empty line of /sdcard/srceng/steam_agent.txt, or "" when the file
+	// is absent.  Bounded read: the file is a single URL.
+	private String readAgentUrl()
+	{
+		File spec = new File( Environment.getExternalStorageDirectory(), "srceng/steam_agent.txt" );
+		if ( !spec.isFile() )
+			return "";
+
+		try
+		{
+			RandomAccessFile raf = new RandomAccessFile( spec, "r" );
+			try
+			{
+				long len = raf.length();
+				if ( len <= 0 || len > 1024 )
+					return "";
+
+				byte[] data = new byte[(int) len];
+				raf.readFully( data );
+
+				for ( String line : new String( data, "UTF-8" ).split( "\n" ) )
+				{
+					String url = line.trim();
+					if ( url.isEmpty() )
+						continue;
+					if ( !url.startsWith( "http://" ) && !url.startsWith( "https://" ) )
+						return "";
+					return url;
+				}
+			}
+			finally
+			{
+				raf.close();
+			}
+		}
+		catch ( IOException | SecurityException e )
+		{
+			Log.w( TAG, "agent url unreadable: " + e );
+		}
+
+		return "";
 	}
 
 	public void aboutEngine( View view )
