@@ -115,6 +115,30 @@
 			android:layout_height="wrap_content"
 			android:text="SIGN IN" />
 
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="Access token from a PC that is already signed in (config.vdf ConnectCache)"
+			android:textColor="#FFB0B0B0"
+			android:textSize="13sp" />
+
+		<EditText
+			android:id="@+id/steam_token"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:inputType="text|textNoSuggestions"
+			android:importantForAutofill="no"
+			android:singleLine="true"
+			android:textColor="#FFFFFFFF"
+			android:textSize="13sp"
+			android:paddingBottom="10dp" />
+
+		<Button
+			android:id="@+id/steam_tokensignin"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="SIGN IN WITH TOKEN" />
+
 		<Button
 			android:id="@+id/steam_weblogin"
 			android:layout_width="match_parent"

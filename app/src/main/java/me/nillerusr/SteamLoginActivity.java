@@ -33,6 +33,7 @@ public class SteamLoginActivity extends Activity
     private EditText passwordField;
     private EditText guardField;
     private EditText customIdField;
+    private EditText tokenField;
     private TextView statusLabel;
     private Button signInButton;
 
@@ -60,6 +61,7 @@ public class SteamLoginActivity extends Activity
         guardField = (EditText) findViewById(R.id.steam_guard);
         customIdField = (EditText) findViewById(R.id.steam_customid);
         customIdField.setText(getSharedPreferences("steam", 0).getString("customid", ""));
+        tokenField = (EditText) findViewById(R.id.steam_token);
         statusLabel = (TextView) findViewById(R.id.steam_status);
         signInButton = (Button) findViewById(R.id.steam_signin);
 
@@ -99,6 +101,15 @@ public class SteamLoginActivity extends Activity
             public void onClick(View view)
             {
                 finish();
+            }
+        });
+
+        findViewById(R.id.steam_tokensignin).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                startTokenSignIn();
             }
         });
 
@@ -262,6 +273,58 @@ public class SteamLoginActivity extends Activity
                 statusLabel.setText(text);
             }
         });
+    }
+
+    private void startTokenSignIn()
+    {
+        if (busy)
+            return;
+
+        final String token = tokenField.getText().toString().trim();
+        if (token.isEmpty())
+        {
+            setStatus("Paste the ConnectCache token from the PC first.");
+            return;
+        }
+
+        busy = true;
+        setStatus("Connecting to Steam with the token...");
+
+        Thread thread = new Thread(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                final String result = SteamAuth.signInWithAccessToken(
+                        SteamLoginActivity.this, gameDir, token);
+
+                handler.post(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        busy = false;
+                        setStatus(result);
+
+                        if (SteamAuth.getSteamId() != 0)
+                        {
+                            tokenField.setText("");
+                            setResult(RESULT_OK);
+                            handler.postDelayed(new Runnable()
+                            {
+                                @Override
+                                public void run()
+                                {
+                                    finish();
+                                }
+                            }, 1200);
+                        }
+                    }
+                });
+            }
+        }, "SteamTokenSignIn");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void startSignIn()

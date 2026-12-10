@@ -265,6 +265,38 @@ public final class SteamAuth
         }
     }
 
+    public static String signInWithAccessToken(Context context, File gameDir, String accessToken)
+    {
+        SteamCm cm = new SteamCm();
+        try
+        {
+            SteamCm.LogonResult result = cm.logon(null, null, null, accessToken);
+            if (result.steamId == 0)
+            {
+                status = "token sign-in failed - " + result.message;
+                return status;
+            }
+
+            byte[] ticket = cm.requestOwnershipTicket();
+            SteamCm.writeTicketFile(gameDir, cm.buildConnectBlob(ticket));
+
+            mintedSteamId = result.steamId;
+            storeToken(context, Long.toString(result.steamId), accessToken, null);
+            status = "signed in " + result.steamId + " with token, ticket "
+                    + ticket.length + " bytes";
+            return status;
+        }
+        catch (Exception e)
+        {
+            status = "token sign-in failed - " + reason(e);
+            return status;
+        }
+        finally
+        {
+            cm.close();
+        }
+    }
+
     //----------------------------------------------------------------------------------------
     // One-shot sign-in from the web page
     //----------------------------------------------------------------------------------------
