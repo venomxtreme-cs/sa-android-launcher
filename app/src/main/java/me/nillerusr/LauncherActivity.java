@@ -136,11 +136,6 @@ public class LauncherActivity extends Activity
 		// /sdcard/srceng/custom_steamid.txt holds, then gets out of the way.
 		writeNoSteamDefaults( GamePath.getText().toString() );
 
-		// The legacy master is gone, so the address list comes from a public
-		// CSS index on a background thread.  Seeded before the engine starts
-		// so the first FIND SERVERS press has something to probe.
-		refreshServerList( GamePath.getText().toString() );
-
 		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
 		boolean isURLEmpty = getResources().getString( R.string.update_url ).isEmpty();
 
@@ -240,111 +235,6 @@ public class LauncherActivity extends Activity
 		{
 			Log.w( TAG, "identity block skipped: " + e );
 		}
-	}
-
-	//----------------------------------------------------------------------------------------
-	// Server list refresh
-	//
-	// Valve retired the legacy master (hl2master.steampowered.com no longer
-	// resolves and the old IPs stopped answering), so an in-game scan has
-	// nothing to walk and the browser lists zero servers.  The list therefore
-	// comes from a public CSS index instead: fetch the page, pull every
-	// "ip:port" out of it, and write the addresses where the browser reads its
-	// seed list.  The engine still probes each one with A2S_INFO and keeps only
-	// the servers with VAC off, so nothing here needs to know about VAC.
-	//
-	// Runs on its own thread and never blocks the launch.  A failed fetch
-	// leaves the previous file untouched.
-	//----------------------------------------------------------------------------------------
-	private void refreshServerList( final String gamePath )
-	{
-		if ( gamePath == null || gamePath.isEmpty() )
-			return;
-
-		final String index = "https://www.gametracker.com/search/css/";
-
-		new Thread( new Runnable()
-		{
-			@Override
-			public void run()
-			{
-				java.io.InputStream in = null;
-				try
-				{
-					File cfgDir = new File( new File( gamePath ), MOD_NAME + "/cfg" );
-					if ( !cfgDir.isDirectory() && !cfgDir.mkdirs() )
-						return;
-
-					java.net.HttpURLConnection conn =
-						(java.net.HttpURLConnection) new java.net.URL( index ).openConnection();
-					conn.setConnectTimeout( 8000 );
-					conn.setReadTimeout( 15000 );
-					conn.setRequestProperty( "User-Agent", "Mozilla/5.0 (Linux; Android 13)" );
-					conn.setInstanceFollowRedirects( true );
-
-					in = conn.getInputStream();
-
-					java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
-					byte[] chunk = new byte[8192];
-					int read;
-					int total = 0;
-					while ( ( read = in.read( chunk ) ) > 0 && total < 1024 * 1024 )
-					{
-						buffer.write( chunk, 0, read );
-						total += read;
-					}
-					in.close();
-					in = null;
-
-					String html = new String( buffer.toByteArray(), "UTF-8" );
-
-					java.util.LinkedHashSet<String> unique = new java.util.LinkedHashSet<String>();
-					java.util.regex.Matcher m = java.util.regex.Pattern
-						.compile( "\\b(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}):(\\d{2,5})\\b" )
-						.matcher( html );
-
-					// Bounded: the file is a seed list, not a database.
-					while ( m.find() && unique.size() < 400 )
-						unique.add( m.group( 1 ) + ":" + m.group( 2 ) );
-
-					if ( unique.isEmpty() )
-					{
-						Log.w( TAG, "server list: page had no addresses" );
-						return;
-					}
-
-					StringBuilder out = new StringBuilder();
-					out.append( "# gametracker " ).append( System.currentTimeMillis() / 1000L ).append( '\n' );
-					for ( String address : unique )
-						out.append( address ).append( '\n' );
-
-					File target = new File( cfgDir, "novac_servers.txt" );
-					FileOutputStream fos = new FileOutputStream( target, false );
-					try
-					{
-						fos.write( out.toString().getBytes( "UTF-8" ) );
-						fos.flush();
-					}
-					finally
-					{
-						fos.close();
-					}
-
-					Log.i( TAG, "server list: " + unique.size() + " addresses -> " + target );
-				}
-				catch ( Exception e )
-				{
-					Log.w( TAG, "server list refresh failed: " + e );
-				}
-				finally
-				{
-					if ( in != null )
-					{
-						try { in.close(); } catch ( IOException ignored ) { }
-					}
-				}
-			}
-		}, "vx-serverlist" ).start();
 	}
 
 	// First non-empty line of /sdcard/srceng/custom_steamid.txt that parses as a
@@ -468,11 +358,6 @@ public class LauncherActivity extends Activity
 
 		// No Steam anywhere: write the identity block and go.
 		writeNoSteamDefaults( GamePath.getText().toString() );
-
-		// The legacy master is gone, so the address list comes from a public
-		// CSS index on a background thread.  Seeded before the engine starts
-		// so the first FIND SERVERS press has something to probe.
-		refreshServerList( GamePath.getText().toString() );
 
 		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ) ) );
 	}
