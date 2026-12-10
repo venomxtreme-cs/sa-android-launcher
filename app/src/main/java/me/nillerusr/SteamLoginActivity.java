@@ -110,6 +110,17 @@ public class SteamLoginActivity extends Activity
             }
         });
 
+        findViewById(R.id.steam_skip).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                writeNoSteamConfig(gameDir);
+                setResult(RESULT_OK);
+                finish();
+            }
+        });
+
         findViewById(R.id.steam_show).setOnClickListener(new View.OnClickListener()
         {
             @Override
@@ -138,6 +149,67 @@ public class SteamLoginActivity extends Activity
             setStatus(SteamAuth.getStatus());
             setResult(RESULT_OK);
             finish();
+        }
+    }
+
+    /**
+     * Writes the no-Steam settings into cstrike/autoexec.cfg once. The engine
+     * then builds its own identity from cl_customsteamid and the device id, and
+     * sends the LAN zero-ticket cookie, which is what no-VAC servers accept.
+     * VAC-secured servers still need a real ticket, and will refuse this.
+     */
+    private void writeNoSteamConfig(File gameDir)
+    {
+        try
+        {
+            File cstrike = new File(gameDir, "cstrike");
+            if (!cstrike.exists())
+                cstrike.mkdirs();
+
+            File autoexec = new File(cstrike, "autoexec.cfg");
+            String existing = "";
+            if (autoexec.exists())
+            {
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.FileReader(autoexec));
+                try
+                {
+                    StringBuilder builder = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null)
+                        builder.append(line).append('\n');
+                    existing = builder.toString();
+                }
+                finally
+                {
+                    reader.close();
+                }
+            }
+
+            if (existing.contains("// VX no-Steam block"))
+            {
+                setStatus("No-Steam settings already in autoexec.cfg.");
+                return;
+            }
+
+            java.io.FileWriter writer = new java.io.FileWriter(autoexec, true);
+            try
+            {
+                writer.write("\n// VX no-Steam block - no ticket, custom identity\n"
+                        + "cl_steamticket_url \"\"\n"
+                        + "cl_customsteamid_mode 5\n");
+                writer.flush();
+            }
+            finally
+            {
+                writer.close();
+            }
+
+            setStatus("No-Steam mode written to cstrike/autoexec.cfg - no-VAC servers only.");
+        }
+        catch (Exception e)
+        {
+            setStatus("Could not write autoexec.cfg: " + e);
         }
     }
 

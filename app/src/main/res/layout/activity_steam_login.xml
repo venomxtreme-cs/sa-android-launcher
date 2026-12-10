@@ -121,5 +121,11 @@
 			android:layout_height="wrap_content"
 			android:text="BACK" />
 
+		<Button
+			android:id="@+id/steam_skip"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="PLAY WITHOUT STEAM (NO-VAC SERVERS)" />
+
 	</LinearLayout>
 </ScrollView>

@@ -223,14 +223,12 @@ public class LauncherActivity extends Activity
 		final String gamePath = GamePath.getText().toString();
 		SteamAuth.ensure( this, gamePath );
 
-		// No saved account and nothing on disk: send them to the sign-in screen
-		// rather than launching an engine that cannot authenticate.
-		if( !SteamAuth.hasSavedLogin( this )
-				&& !SteamAuth.hasFreshTicket( new File( gamePath ) ) )
-		{
-			openSteamLogin();
-			return;
-		}
+		// No saved login is not a blocker: the engine falls back to
+		// cl_customsteamid / the device id and plays no-VAC servers.  Steam
+		// authentication is only needed for VAC-secured ones.
+		if( !SteamAuth.hasSavedLogin( this ) && !SteamAuth.hasFreshTicket( new File( gamePath ) ) )
+			Toast.makeText( this, "No Steam login: custom id, no-VAC servers only",
+					Toast.LENGTH_LONG ).show();
 
 		final Intent engineIntent = prepareIntent(
 				new Intent( LauncherActivity.this, SDLActivity.class ) );
