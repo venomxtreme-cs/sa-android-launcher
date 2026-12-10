@@ -47,6 +47,12 @@
 		</activity>
 
 		<activity
+			android:name="me.nillerusr.SteamLoginActivity"
+			android:label="Steam"
+			android:windowSoftInputMode="adjustResize|stateHidden">
+		</activity>
+
+		<activity
 			android:name="org.libsdl.app.SDLActivity"
 			android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
 			android:launchMode="singleTask"

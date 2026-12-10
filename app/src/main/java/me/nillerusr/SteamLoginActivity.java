@@ -1,0 +1,166 @@
+package me.nillerusr;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Build;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.mohakun.cstrike.R;
+
+import java.io.File;
+
+/**
+ * Steam sign-in, in the launcher, before the game starts.
+ *
+ * Runs the CM logon and the app ownership ticket request on this device and
+ * writes cstrike/steamticket.bin, which the engine loads through
+ * cl_steamticket_file. The account is remembered, so this screen only has to be
+ * used once (and again only when Steam asks for a new Guard code).
+ */
+public class SteamLoginActivity extends Activity
+{
+    public static final String EXTRA_GAME_PATH = "game_path";
+
+    private EditText accountField;
+    private EditText passwordField;
+    private EditText guardField;
+    private TextView statusLabel;
+    private Button signInButton;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private File gameDir;
+    private volatile boolean busy;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState)
+    {
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= 21)
+            setTheme(0x01030224);
+        else
+            setTheme(0x01030005);
+
+        setContentView(R.layout.activity_steam_login);
+
+        String path = getIntent().getStringExtra(EXTRA_GAME_PATH);
+        gameDir = new File(path != null && !path.isEmpty() ? path : LauncherActivity.getDefaultDir() + "/srceng");
+
+        accountField = (EditText) findViewById(R.id.steam_account);
+        passwordField = (EditText) findViewById(R.id.steam_password);
+        guardField = (EditText) findViewById(R.id.steam_guard);
+        statusLabel = (TextView) findViewById(R.id.steam_status);
+        signInButton = (Button) findViewById(R.id.steam_signin);
+
+        String[] stored = SteamAuth.storedCredentials(this);
+        if (stored != null)
+        {
+            accountField.setText(stored[0]);
+            passwordField.setText(stored[1]);
+            guardField.setText(stored[2]);
+            setStatus("Saved login for " + stored[0] + " - press SIGN IN to refresh the ticket.");
+        }
+
+        signInButton.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                startSignIn();
+            }
+        });
+
+        findViewById(R.id.steam_signout).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                SteamAuth.clearCredentials(SteamLoginActivity.this);
+                passwordField.setText("");
+                guardField.setText("");
+                setStatus("Saved login cleared.");
+            }
+        });
+
+        findViewById(R.id.steam_back).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                finish();
+            }
+        });
+    }
+
+    private void setStatus(final String text)
+    {
+        handler.post(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                statusLabel.setText(text);
+            }
+        });
+    }
+
+    private void startSignIn()
+    {
+        if (busy)
+            return;
+
+        final String account = accountField.getText().toString().trim();
+        final String password = passwordField.getText().toString();
+        final String guard = guardField.getText().toString().trim();
+
+        if (account.isEmpty() || password.isEmpty())
+        {
+            setStatus("Account name and password are both required.");
+            return;
+        }
+
+        busy = true;
+        signInButton.setEnabled(false);
+        setStatus("Connecting to Steam...");
+
+        Thread thread = new Thread(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                final String result = SteamAuth.signIn(SteamLoginActivity.this, gameDir, account, password, guard);
+
+                handler.post(new Runnable()
+                {
+                    @Override
+                    public void run()
+                    {
+                        busy = false;
+                        signInButton.setEnabled(true);
+                        setStatus(result);
+
+                        if (SteamAuth.getSteamId() != 0)
+                        {
+                            setResult(RESULT_OK);
+                            handler.postDelayed(new Runnable()
+                            {
+                                @Override
+                                public void run()
+                                {
+                                    finish();
+                                }
+                            }, 1200);
+                        }
+                    }
+                });
+            }
+        }, "SteamSignIn");
+        thread.setDaemon(true);
+        thread.start();
+    }
+}

@@ -41,6 +41,7 @@ public class LauncherActivity extends Activity
 	public SharedPreferences mPref;
 
 	final static int REQUEST_PERMISSIONS = 42;
+	final static int REQUEST_STEAM_LOGIN = 43;
 
 	public void applyPermissions( final String[] permissions, final int code )
 	{
@@ -129,6 +130,14 @@ public class LauncherActivity extends Activity
 		// permissions check
 		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
 
+		// Sign in here, in the launcher, before the engine ever starts.  The CM
+		// session outlives this activity, so once the account is stored the
+		// ticket keeps refreshing itself and this screen stays out of the way.
+		SteamAuth.ensure( this, GamePath.getText().toString() );
+
+		if( SteamAuth.storedCredentials( this ) == null )
+			openSteamLogin();
+
 		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
 		boolean isURLEmpty = getResources().getString( R.string.update_url ).isEmpty();
 
@@ -211,14 +220,49 @@ public class LauncherActivity extends Activity
 		// The Steam auth ticket is minted on this device, from this device's own
 		// CM session, and written to cstrike/steamticket.bin - the engine reads
 		// it through cl_steamticket_file.  Nothing here needs a PC.
-		SteamAuth.ensure( this, GamePath.getText().toString() );
-		if( !SteamAuth.waitForTicket( new java.io.File( GamePath.getText().toString() ), 12000 ) )
-			System.out.println( "[steamcm] starting without a fresh ticket: " + SteamAuth.getStatus() );
+		final String gamePath = GamePath.getText().toString();
+		SteamAuth.ensure( this, gamePath );
 
-		Intent intent = new Intent( LauncherActivity.this, SDLActivity.class );
-		intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
-		intent = prepareIntent( intent );
-		startActivity( intent );
+		// No saved account and nothing on disk: send them to the sign-in screen
+		// rather than launching an engine that cannot authenticate.
+		if( SteamAuth.storedCredentials( this ) == null
+				&& !SteamAuth.hasFreshTicket( new File( gamePath ) ) )
+		{
+			openSteamLogin();
+			return;
+		}
+
+		final Intent engineIntent = prepareIntent(
+				new Intent( LauncherActivity.this, SDLActivity.class ) );
+
+		// The wait is up to 12 s when the first mint is still in flight, so it
+		// runs off the UI thread and hands the launch back when the blob lands.
+		Toast.makeText( this, "Steam: " + SteamAuth.getStatus(), Toast.LENGTH_SHORT ).show();
+
+		Thread waiter = new Thread( () ->
+		{
+			SteamAuth.waitForTicket( new File( gamePath ), 12000 );
+
+			runOnUiThread( () -> startActivity( engineIntent ) );
+		}, "SteamTicketWait" );
+		waiter.setDaemon( true );
+		waiter.start();
+	}
+
+	private void openSteamLogin()
+	{
+		Intent intent = new Intent( LauncherActivity.this, SteamLoginActivity.class );
+		intent.putExtra( SteamLoginActivity.EXTRA_GAME_PATH, GamePath.getText().toString() );
+		startActivityForResult( intent, REQUEST_STEAM_LOGIN );
+	}
+
+	@Override
+	protected void onActivityResult( int requestCode, int resultCode, Intent data )
+	{
+		super.onActivityResult( requestCode, resultCode, data );
+
+		if( requestCode == REQUEST_STEAM_LOGIN && resultCode == RESULT_OK )
+			Toast.makeText( this, "Steam: " + SteamAuth.getStatus(), Toast.LENGTH_LONG ).show();
 	}
 
 	public void onPause()
