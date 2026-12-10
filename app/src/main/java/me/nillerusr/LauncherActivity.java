@@ -132,12 +132,8 @@ public class LauncherActivity extends Activity
 		// permissions check
 		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
 
-		// Steam is not part of the launcher UI.  If /sdcard/srceng/steam_login.txt
-		// exists the session starts silently in the background and keeps
-		// cstrike/steamticket.bin fresh; if it does not, the engine plays with a
-		// custom identity and nothing is asked of the user.
-		SteamAuth.ensure( this, GamePath.getText().toString() );
-
+		// Identity only.  The launcher writes cstrike/autoexec.cfg from whatever
+		// /sdcard/srceng/custom_steamid.txt holds, then gets out of the way.
 		writeNoSteamDefaults( GamePath.getText().toString() );
 
 		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
@@ -151,35 +147,34 @@ public class LauncherActivity extends Activity
 	}
 
 	//----------------------------------------------------------------------------------------
-	// Cookie-shape defaults
+	// Identity
 	//
-	// The engine has its own identity ladder (cl_customsteamid_mode) and its own
-	// ticket source (cl_steamticket_url / cl_steamticket_file).  Auto (0) is the
-	// shape that plays BOTH server families: it starts with the real ticket and
-	// walks down to the LAN identity when a server will not take one.  Pinning a
-	// fixed shape disables the ladder, which is why no-Steam play used to break
-	// ticket servers.
+	// There is no Steam session on this device and the engine has no ticket path
+	// any more, so the only thing a server receives is a custom SteamID.  That is
+	// enough for no-Steam servers: they render the scoreboard from it, and it is
+	// the value any admin or privilege list matches against.
 	//
-	// /sdcard/srceng/steam_agent.txt holds the ticket agent URL on its first
-	// line.  When present it is written into the block, so dropping that file on
-	// the device turns ticket servers on without touching the game console.
-	// The block is rewritten on every launch so a stale URL never survives.
+	// /sdcard/srceng/custom_steamid.txt holds a SteamID64 ("76561199844625966")
+	// or a legacy rendered id ("STEAM_0:0:94118019") on its first line.  When the
+	// file is present the value is written into cstrike/autoexec.cfg; when it is
+	// absent the block carries nothing and the engine falls back to its device
+	// id.  The block is stripped and rewritten on every launch, so a stale value
+	// never survives a file change.
 	//----------------------------------------------------------------------------------------
 	private void writeNoSteamDefaults( String gamePath )
 	{
 		if ( gamePath == null || gamePath.isEmpty() )
 			return;
 
-		final String begin = "// vx-cookie-defaults begin";
-		final String end = "// vx-cookie-defaults end";
+		final String begin = "// vx-identity begin";
+		final String end = "// vx-identity end";
 
-		String agentUrl = readAgentUrl();
+		String steamID = readCustomSteamID();
 
 		StringBuilder block = new StringBuilder();
 		block.append( begin ).append( '\n' );
-		block.append( "cl_customsteamid_mode 0\n" );
-		block.append( "cl_steamticket_autoretry 1\n" );
-		block.append( "cl_steamticket_url \"" ).append( agentUrl ).append( "\"\n" );
+		if ( !steamID.isEmpty() )
+			block.append( "cl_customsteamid \"" ).append( steamID ).append( "\"\n" );
 		block.append( end ).append( '\n' );
 
 		try
@@ -238,15 +233,16 @@ public class LauncherActivity extends Activity
 		}
 		catch ( IOException | SecurityException e )
 		{
-			Log.w( TAG, "cookie defaults skipped: " + e );
+			Log.w( TAG, "identity block skipped: " + e );
 		}
 	}
 
-	// First non-empty line of /sdcard/srceng/steam_agent.txt, or "" when the file
-	// is absent.  Bounded read: the file is a single URL.
-	private String readAgentUrl()
+	// First non-empty line of /sdcard/srceng/custom_steamid.txt that parses as a
+	// SteamID64 or a STEAM_X:Y:Z string, or "" when the file is absent or holds
+	// something the engine would refuse.  Bounded read: the file is one id.
+	private String readCustomSteamID()
 	{
-		File spec = new File( Environment.getExternalStorageDirectory(), "srceng/steam_agent.txt" );
+		File spec = new File( Environment.getExternalStorageDirectory(), "srceng/custom_steamid.txt" );
 		if ( !spec.isFile() )
 			return "";
 
@@ -256,7 +252,7 @@ public class LauncherActivity extends Activity
 			try
 			{
 				long len = raf.length();
-				if ( len <= 0 || len > 1024 )
+				if ( len <= 0 || len > 256 )
 					return "";
 
 				byte[] data = new byte[(int) len];
@@ -264,12 +260,18 @@ public class LauncherActivity extends Activity
 
 				for ( String line : new String( data, "UTF-8" ).split( "\n" ) )
 				{
-					String url = line.trim();
-					if ( url.isEmpty() )
+					String id = line.trim();
+					if ( id.isEmpty() )
 						continue;
-					if ( !url.startsWith( "http://" ) && !url.startsWith( "https://" ) )
-						return "";
-					return url;
+
+					// Same two forms ParseSteamIDString accepts in the engine.
+					if ( id.matches( "\\d{17}" ) )
+						return id;
+					if ( id.matches( "STEAM_[0-9]:[01]:\\d{1,10}" ) )
+						return id;
+
+					Log.w( TAG, "custom_steamid.txt: unusable value '" + id + "'" );
+					return "";
 				}
 			}
 			finally
@@ -279,7 +281,7 @@ public class LauncherActivity extends Activity
 		}
 		catch ( IOException | SecurityException e )
 		{
-			Log.w( TAG, "agent url unreadable: " + e );
+			Log.w( TAG, "custom_steamid.txt unreadable: " + e );
 		}
 
 		return "";
@@ -354,11 +356,8 @@ public class LauncherActivity extends Activity
 
 		saveSettings( editor );
 
-		// No Steam UI anywhere: hand the engine its arguments and go.  Ticket
-		// minting, when a credential file is present, runs on its own thread and
-		// updates cstrike/steamticket.bin while the game is already loading.
-		final String gamePath = GamePath.getText().toString();
-		SteamAuth.ensure( this, gamePath );
+		// No Steam anywhere: write the identity block and go.
+		writeNoSteamDefaults( GamePath.getText().toString() );
 
 		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ) ) );
 	}
