@@ -91,6 +91,24 @@
 			android:textSize="13sp"
 			android:paddingBottom="16dp" />
 
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="Custom SteamID for no-Steam play (STEAM_0:1:12345, leave empty for device id)"
+			android:textColor="#FFB0B0B0"
+			android:textSize="13sp" />
+
+		<EditText
+			android:id="@+id/steam_customid"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:inputType="text|textNoSuggestions"
+			android:importantForAutofill="no"
+			android:singleLine="true"
+			android:textColor="#FFFFFFFF"
+			android:textSize="16sp"
+			android:paddingBottom="16dp" />
+
 		<Button
 			android:id="@+id/steam_signin"
 			android:layout_width="match_parent"

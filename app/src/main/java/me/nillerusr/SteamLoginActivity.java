@@ -32,6 +32,7 @@ public class SteamLoginActivity extends Activity
     private EditText accountField;
     private EditText passwordField;
     private EditText guardField;
+    private EditText customIdField;
     private TextView statusLabel;
     private Button signInButton;
 
@@ -57,6 +58,8 @@ public class SteamLoginActivity extends Activity
         accountField = (EditText) findViewById(R.id.steam_account);
         passwordField = (EditText) findViewById(R.id.steam_password);
         guardField = (EditText) findViewById(R.id.steam_guard);
+        customIdField = (EditText) findViewById(R.id.steam_customid);
+        customIdField.setText(getSharedPreferences("steam", 0).getString("customid", ""));
         statusLabel = (TextView) findViewById(R.id.steam_status);
         signInButton = (Button) findViewById(R.id.steam_signin);
 
@@ -118,8 +121,7 @@ public class SteamLoginActivity extends Activity
                 writeNoSteamConfig(gameDir);
                 setResult(RESULT_OK);
                 finish();
-            }
-        });
+            }        });
 
         findViewById(R.id.steam_show).setOnClickListener(new View.OnClickListener()
         {
@@ -186,18 +188,53 @@ public class SteamLoginActivity extends Activity
                 }
             }
 
+            String customId = customIdField != null
+                    ? customIdField.getText().toString().trim() : "";
+
+            getSharedPreferences("steam", 0).edit().putString("customid", customId).apply();
+
+            // Existing block: rewrite the id in place rather than stacking blocks.
+            String block = "\n// VX no-Steam block - no ticket, custom identity\n"
+                    + "cl_steamticket_url \"\"\n"
+                    + "cl_customsteamid_mode 5\n"
+                    + "cl_steamticket_autoretry 1\n"
+                    + (customId.isEmpty()
+                            ? "cl_customsteamid \"\"\n"
+                            : "cl_customsteamid \"" + customId + "\"\n");
+
             if (existing.contains("// VX no-Steam block"))
             {
-                setStatus("No-Steam settings already in autoexec.cfg.");
+                int start = existing.indexOf("// VX no-Steam block");
+                int end = existing.indexOf("cl_customsteamid ", start);
+                if (end > 0)
+                {
+                    int lineEnd = existing.indexOf('\n', end);
+                    if (lineEnd < 0)
+                        lineEnd = existing.length();
+                    existing = existing.substring(0, end) + block.substring(block.indexOf("cl_customsteamid "));
+                }
+
+                java.io.FileWriter rewrite = new java.io.FileWriter(autoexec, false);
+                try
+                {
+                    rewrite.write(existing);
+                    rewrite.flush();
+                }
+                finally
+                {
+                    rewrite.close();
+                }
+
+                setStatus(customId.isEmpty()
+                        ? "No-Steam block updated - device id, no-VAC servers only."
+                        : "No-Steam block updated - id " + customId + ", no-VAC servers only.");
                 return;
             }
 
             java.io.FileWriter writer = new java.io.FileWriter(autoexec, true);
             try
             {
-                writer.write("\n// VX no-Steam block - no ticket, custom identity\n"
-                        + "cl_steamticket_url \"\"\n"
-                        + "cl_customsteamid_mode 5\n");
+                writer.write(block);
                 writer.flush();
             }
             finally
@@ -205,7 +242,9 @@ public class SteamLoginActivity extends Activity
                 writer.close();
             }
 
-            setStatus("No-Steam mode written to cstrike/autoexec.cfg - no-VAC servers only.");
+            setStatus(customId.isEmpty()
+                    ? "No-Steam mode written - device id, no-VAC servers only."
+                    : "No-Steam mode written - id " + customId + ", no-VAC servers only.");
         }
         catch (Exception e)
         {
