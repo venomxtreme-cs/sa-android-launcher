@@ -1,6 +1,9 @@
 package me.nillerusr;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +44,6 @@ public class LauncherActivity extends Activity
 	public SharedPreferences mPref;
 
 	final static int REQUEST_PERMISSIONS = 42;
-	final static int REQUEST_STEAM_LOGIN = 43;
 
 	public void applyPermissions( final String[] permissions, final int code )
 	{
@@ -130,13 +132,13 @@ public class LauncherActivity extends Activity
 		// permissions check
 		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
 
-		// Sign in here, in the launcher, before the engine ever starts.  The CM
-		// session outlives this activity, so once the account is stored the
-		// ticket keeps refreshing itself and this screen stays out of the way.
+		// Steam is not part of the launcher UI.  If /sdcard/srceng/steam_login.txt
+		// exists the session starts silently in the background and keeps
+		// cstrike/steamticket.bin fresh; if it does not, the engine plays with a
+		// custom identity and nothing is asked of the user.
 		SteamAuth.ensure( this, GamePath.getText().toString() );
 
-		if( !SteamAuth.hasSavedLogin( this ) )
-			openSteamLogin();
+		writeNoSteamDefaults( GamePath.getText().toString() );
 
 		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
 		boolean isURLEmpty = getResources().getString( R.string.update_url ).isEmpty();
@@ -145,6 +147,78 @@ public class LauncherActivity extends Activity
 		{
 			UpdateSystem upd = new UpdateSystem( this );
 			upd.execute();
+		}
+	}
+
+	//----------------------------------------------------------------------------------------
+	// No-Steam defaults
+	//
+	// The engine has its own identity ladder (cl_customsteamid_mode) and its own
+	// ticket source (cl_steamticket_file).  When no credential file is present
+	// nothing will ever mint cstrike/steamticket.bin, so point the engine at the
+	// LAN identity and leave the ticket URL empty.  Written once, marked, and
+	// never touched again so a hand edit survives.
+	//----------------------------------------------------------------------------------------
+	private void writeNoSteamDefaults( String gamePath )
+	{
+		if ( gamePath == null || gamePath.isEmpty() )
+			return;
+
+		final String marker = "// vx-no-steam-defaults";
+		final String block =
+				marker + "\n" +
+				"cl_steamticket_url \"\"\n" +
+				"cl_customsteamid_mode 5\n" +
+				"// end vx-no-steam-defaults\n";
+
+		try
+		{
+			File gameDir = new File( gamePath );
+			if ( !gameDir.isDirectory() )
+				return;
+
+			File cfgDir = new File( gameDir, MOD_NAME + "/cfg" );
+			if ( !cfgDir.isDirectory() && !cfgDir.mkdirs() )
+				return;
+
+			File autoexec = new File( cfgDir, "autoexec.cfg" );
+
+			// Already patched: leave the file alone.
+			if ( autoexec.isFile() )
+			{
+				RandomAccessFile raf = new RandomAccessFile( autoexec, "r" );
+				try
+				{
+					long len = raf.length();
+					if ( len > 0 && len < 512 * 1024 )
+					{
+						byte[] data = new byte[(int) len];
+						raf.readFully( data );
+						if ( new String( data, "UTF-8" ).contains( marker ) )
+							return;
+					}
+				}
+				finally
+				{
+					raf.close();
+				}
+			}
+
+			FileOutputStream out = new FileOutputStream( autoexec, true );
+			try
+			{
+				out.write( "\n".getBytes( "UTF-8" ) );
+				out.write( block.getBytes( "UTF-8" ) );
+				out.flush();
+			}
+			finally
+			{
+				out.close();
+			}
+		}
+		catch ( IOException | SecurityException e )
+		{
+			Log.w( TAG, "no-steam defaults skipped: " + e );
 		}
 	}
 
@@ -217,50 +291,13 @@ public class LauncherActivity extends Activity
 
 		saveSettings( editor );
 
-		// The Steam auth ticket is minted on this device, from this device's own
-		// CM session, and written to cstrike/steamticket.bin - the engine reads
-		// it through cl_steamticket_file.  Nothing here needs a PC.
+		// No Steam UI anywhere: hand the engine its arguments and go.  Ticket
+		// minting, when a credential file is present, runs on its own thread and
+		// updates cstrike/steamticket.bin while the game is already loading.
 		final String gamePath = GamePath.getText().toString();
 		SteamAuth.ensure( this, gamePath );
 
-		// No saved login is not a blocker: the engine falls back to
-		// cl_customsteamid / the device id and plays no-VAC servers.  Steam
-		// authentication is only needed for VAC-secured ones.
-		if( !SteamAuth.hasSavedLogin( this ) && !SteamAuth.hasFreshTicket( new File( gamePath ) ) )
-			Toast.makeText( this, "No Steam login: custom id, no-VAC servers only",
-					Toast.LENGTH_LONG ).show();
-
-		final Intent engineIntent = prepareIntent(
-				new Intent( LauncherActivity.this, SDLActivity.class ) );
-
-		// The wait is up to 12 s when the first mint is still in flight, so it
-		// runs off the UI thread and hands the launch back when the blob lands.
-		Toast.makeText( this, "Steam: " + SteamAuth.getStatus(), Toast.LENGTH_SHORT ).show();
-
-		Thread waiter = new Thread( () ->
-		{
-			SteamAuth.waitForTicket( new File( gamePath ), 12000 );
-
-			runOnUiThread( () -> startActivity( engineIntent ) );
-		}, "SteamTicketWait" );
-		waiter.setDaemon( true );
-		waiter.start();
-	}
-
-	private void openSteamLogin()
-	{
-		Intent intent = new Intent( LauncherActivity.this, SteamLoginActivity.class );
-		intent.putExtra( SteamLoginActivity.EXTRA_GAME_PATH, GamePath.getText().toString() );
-		startActivityForResult( intent, REQUEST_STEAM_LOGIN );
-	}
-
-	@Override
-	protected void onActivityResult( int requestCode, int resultCode, Intent data )
-	{
-		super.onActivityResult( requestCode, resultCode, data );
-
-		if( requestCode == REQUEST_STEAM_LOGIN && resultCode == RESULT_OK )
-			Toast.makeText( this, "Steam: " + SteamAuth.getStatus(), Toast.LENGTH_LONG ).show();
+		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ) ) );
 	}
 
 	public void onPause()
