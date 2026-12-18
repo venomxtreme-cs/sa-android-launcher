@@ -64,7 +64,7 @@ import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 
 /**
     SDL Activity

@@ -11,7 +11,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.res.AssetManager;
 import android.util.Log;
 
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 
 public class ExtractAssets
 {

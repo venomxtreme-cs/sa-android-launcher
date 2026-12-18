@@ -19,7 +19,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 
 public class DirchActivity extends Activity implements OnTouchListener
 {

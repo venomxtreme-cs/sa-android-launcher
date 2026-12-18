@@ -11,7 +11,7 @@ android {
 		disable 'ExpiredTargetSdkVersion'
 	}
 
-	namespace 'com.mohakun.cstrike'
+	namespace 'com.venomxtreme.valvesource'
 	compileSdk 34
 
 	packagingOptions {
@@ -23,11 +23,11 @@ android {
 	project.ext.set("archivesBaseName", "cstrike")
 
 	defaultConfig {
-		applicationId "com.mohakun.cstrike"
+		applicationId "com.venomxtreme.valvesource"
 		minSdk 24
 		targetSdk 29
 		versionCode getBuildNum()
-		versionName "Protocol 25"
+		versionName "1.09"
 	}
 
 	sourceSets {

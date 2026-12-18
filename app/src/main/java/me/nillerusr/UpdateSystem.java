@@ -13,7 +13,7 @@ import android.content.Intent;
 import android.os.AsyncTask;
 import android.util.Log;
 
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 
 public class UpdateSystem extends AsyncTask< String, Integer, String >
 {

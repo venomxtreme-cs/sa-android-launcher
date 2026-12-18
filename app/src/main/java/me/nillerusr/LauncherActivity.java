@@ -51,7 +51,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 import me.sanyasho.util.SharedUtil;
 import su.xash.fwgslib.CertCheck;
 

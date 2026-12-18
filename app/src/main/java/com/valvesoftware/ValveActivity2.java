@@ -12,7 +12,7 @@ import android.util.Log;
 
 import me.nillerusr.ExtractAssets;
 import me.nillerusr.LauncherActivity;
-import com.mohakun.cstrike.R;
+import com.venomxtreme.valvesource.R;
 
 public class ValveActivity2 // not activity, i am lazy to change native methods
 {
