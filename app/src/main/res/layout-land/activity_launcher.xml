@@ -170,21 +170,11 @@
 						android:paddingRight="12dp"
 						android:paddingBottom="9dp">
 
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:fontFamily="sans-serif"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.2"
-							android:text="@string/launcher_intel"
-							android:textColor="@color/vx_cyan"
-							android:textSize="8sp"
-							android:textStyle="bold" />
 
 						<LinearLayout
 							android:layout_width="match_parent"
 							android:layout_height="wrap_content"
-							android:layout_marginTop="7dp"
+							android:layout_marginTop="0dp"
 							android:gravity="center_vertical"
 							android:orientation="horizontal">
 
@@ -384,6 +374,8 @@
 							android:layout_height="36dp"
 							android:layout_weight="1"
 							android:background="@drawable/field"
+							android:drawableStart="@drawable/ic_folder_outline"
+							android:drawablePadding="7dp"
 							android:fontFamily="monospace"
 							android:gravity="center_vertical"
 							android:inputType="text"
@@ -401,21 +393,21 @@
 							android:layout_width="wrap_content"
 							android:layout_height="36dp"
 							android:layout_marginStart="5dp"
-							android:background="@drawable/button_ghost"
-							android:drawableStart="@drawable/ic_folder"
-							android:drawablePadding="4dp"
+							android:background="@drawable/button_set"
+							android:drawableStart="@drawable/ic_folder_dark"
+							android:drawablePadding="5dp"
 							android:fontFamily="sans-serif-condensed"
 							android:gravity="center"
-							android:letterSpacing="0.1"
+							android:letterSpacing="0.14"
 							android:minWidth="0dp"
 							android:minHeight="0dp"
-							android:paddingLeft="8dp"
-							android:paddingRight="10dp"
+							android:paddingLeft="10dp"
+							android:paddingRight="12dp"
 							android:stateListAnimator="@null"
 							android:text="@string/launcher_config_set"
 							android:textAllCaps="false"
-							android:textColor="@color/vx_orange_hot"
-							android:textSize="9sp"
+							android:textColor="#080B12"
+							android:textSize="10sp"
 							android:textStyle="bold" />
 					</LinearLayout>
 
