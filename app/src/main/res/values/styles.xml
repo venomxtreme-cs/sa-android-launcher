@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="LauncherTheme" parent="@android:style/Theme.Material.NoActionBar">
+		<item name="android:windowBackground">@drawable/bg_launcher</item>
+		<item name="android:colorAccent">@color/vx_orange</item>
+		<item name="android:windowNoTitle">true</item>
+		<item name="android:windowFullscreen">true</item>
+		<item name="android:windowActionModeOverlay">true</item>
+		<item name="android:windowDisablePreview">true</item>
+		<item name="android:statusBarColor">@android:color/transparent</item>
+		<item name="android:navigationBarColor">@color/vx_bg</item>
+		<item name="android:windowLightStatusBar">false</item>
+	</style>
+</resources>

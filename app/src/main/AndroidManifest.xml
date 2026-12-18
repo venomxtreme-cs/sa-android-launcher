@@ -29,6 +29,7 @@
 		<activity
 			android:name="me.nillerusr.LauncherActivity"
 			android:exported="true"
+			android:theme="@style/LauncherTheme"
 			android:windowSoftInputMode="adjustResize|stateHidden">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />

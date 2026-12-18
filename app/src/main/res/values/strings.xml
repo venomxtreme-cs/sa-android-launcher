@@ -19,6 +19,44 @@
 	<string name="cstrike_game_check">Please, remove \"-game\" from command line arguments.</string>
 	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run VX Client.</string>
 
+	<!-- VX launcher HUD -->
+	<string name="launcher_tagline" translatable="false">COUNTER-STRIKE: SOURCE // ANDROID</string>
+	<string name="launcher_protocol" translatable="false">PROTOCOL 25</string>
+	<string name="launcher_eyebrow" translatable="false">TACTICAL DEPLOYMENT // 2026</string>
+	<string name="launcher_title" translatable="false">COUNTER-STRIKE</string>
+	<string name="launcher_subtitle" translatable="false">SOURCE // ANDROID</string>
+	<string name="launcher_description" translatable="false">PC protocol. Real Steam identity. Full-speed Source on Android.</string>
+	<string name="launcher_chip_steam" translatable="false">STEAM AUTH</string>
+	<string name="launcher_chip_avatars" translatable="false">REAL AVATARS</string>
+	<string name="launcher_chip_servers" translatable="false">PC SERVERS</string>
+	<string name="launcher_intel" translatable="false">FIELD INTEL</string>
+	<string name="launcher_intel_signin" translatable="false">SIGN-IN</string>
+	<string name="launcher_intel_signin_value" translatable="false">STEAM COMPANION</string>
+	<string name="launcher_intel_port" translatable="false">AUTH PORT</string>
+	<string name="launcher_intel_port_value" translatable="false">127.0.0.1:27099</string>
+	<string name="launcher_intel_engine" translatable="false">ENGINE</string>
+	<string name="launcher_intel_engine_value" translatable="false">SOURCE / PROTOCOL 25</string>
+	<string name="launcher_config_title" translatable="false">LAUNCH CONFIG</string>
+	<string name="launcher_config_index" translatable="false">01</string>
+	<string name="launcher_config_cmdline" translatable="false">COMMAND LINE</string>
+	<string name="launcher_config_gamedir" translatable="false">GAME DIRECTORY</string>
+	<string name="launcher_config_set" translatable="false">SET</string>
+	<string name="launcher_config_system" translatable="false">SYSTEM CHECK</string>
+	<string name="launcher_config_gamefiles" translatable="false">Game files</string>
+	<string name="launcher_config_steam" translatable="false">Steam companion</string>
+	<string name="launcher_config_steam_value" translatable="false">AUTO</string>
+	<string name="launcher_config_renderer" translatable="false">Renderer</string>
+	<string name="launcher_config_renderer_value" translatable="false">GLES 3.2</string>
+	<string name="launcher_status_ready" translatable="false">READY TO DEPLOY</string>
+	<string name="launcher_status_ready_detail" translatable="false">Game files found. All systems nominal.</string>
+	<string name="launcher_status_path" translatable="false">GAME PATH REQUIRED</string>
+	<string name="launcher_status_path_detail" translatable="false">Point the launcher at your /srceng folder.</string>
+	<string name="launcher_status_ready_short" translatable="false">READY</string>
+	<string name="launcher_status_missing_short" translatable="false">SET PATH</string>
+	<string name="launcher_about" translatable="false">ABOUT</string>
+	<string name="launcher_deploy" translatable="false">DEPLOY</string>
+	<string name="launcher_config_hint" translatable="false">Settings save automatically.</string>
+
 	<!-- New About dialog stuff -->
 	<string name="about_links" translatable="false">
 		• Welcome To Counter-Strike Source\n

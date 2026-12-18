@@ -1,0 +1,739 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/vx_bg">
+
+	<me.nillerusr.TacticalBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:id="@+id/launcher_content"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:paddingLeft="16dp"
+		android:paddingTop="10dp"
+		android:paddingRight="16dp"
+		android:paddingBottom="10dp">
+
+		<!-- ================= HEADER ================= -->
+		<LinearLayout
+			android:id="@+id/header"
+			android:layout_width="match_parent"
+			android:layout_height="54dp"
+			android:background="@drawable/bg_header"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="12dp"
+			android:paddingRight="12dp">
+
+			<ImageView
+				android:layout_width="36dp"
+				android:layout_height="36dp"
+				android:contentDescription="@string/launcher_icon_description"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_launcher" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="11dp"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:id="@+id/header_text"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.14"
+					android:shadowColor="#993FE6FF"
+					android:shadowDx="0"
+					android:shadowDy="0"
+					android:shadowRadius="10"
+					android:text="@string/mod_name"
+					android:textColor="@color/vx_text"
+					android:textSize="21sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="2dp"
+					android:fontFamily="sans-serif"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.2"
+					android:text="@string/launcher_tagline"
+					android:textColor="@color/vx_muted"
+					android:textSize="8sp" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:background="@drawable/chip"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingLeft="9dp"
+				android:paddingTop="5dp"
+				android:paddingRight="9dp"
+				android:paddingBottom="5dp">
+
+				<View
+					android:layout_width="6dp"
+					android:layout_height="6dp"
+					android:background="@drawable/status_dot_warn" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="6dp"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.16"
+					android:text="@string/launcher_protocol"
+					android:textColor="@color/vx_orange_hot"
+					android:textSize="9sp"
+					android:textStyle="bold" />
+			</LinearLayout>
+		</LinearLayout>
+
+		<!-- ================= BODY ================= -->
+		<ScrollView
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_marginTop="10dp"
+			android:layout_weight="1"
+			android:fillViewport="true"
+			android:overScrollMode="never"
+			android:scrollbars="none">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:paddingBottom="4dp">
+
+				<!-- HERO -->
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="12dp"
+					android:layout_weight="1.05"
+					android:orientation="vertical">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.22"
+						android:text="@string/launcher_eyebrow"
+						android:textColor="@color/vx_cyan"
+						android:textSize="8sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp"
+						android:fontFamily="sans-serif-condensed"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.02"
+						android:shadowColor="#B33FE6FF"
+						android:shadowDx="0"
+						android:shadowDy="0"
+						android:shadowRadius="14"
+						android:text="@string/launcher_title"
+						android:textColor="@color/vx_text"
+						android:textSize="27sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="1dp"
+						android:fontFamily="sans-serif-condensed"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.2"
+						android:shadowColor="#803FE6FF"
+						android:shadowDx="0"
+						android:shadowDy="0"
+						android:shadowRadius="8"
+						android:text="@string/launcher_subtitle"
+						android:textColor="@color/vx_orange_hot"
+						android:textSize="14sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="5dp"
+						android:fontFamily="sans-serif"
+						android:lineSpacingExtra="1dp"
+						android:text="@string/launcher_description"
+						android:textColor="@color/vx_muted"
+						android:textSize="10.5sp" />
+
+					<LinearLayout
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="9dp"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:background="@drawable/chip"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.12"
+							android:paddingLeft="7dp"
+							android:paddingTop="4dp"
+							android:paddingRight="7dp"
+							android:paddingBottom="4dp"
+							android:text="@string/launcher_chip_steam"
+							android:textColor="@color/vx_cyan"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="5dp"
+							android:background="@drawable/chip"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.12"
+							android:paddingLeft="7dp"
+							android:paddingTop="4dp"
+							android:paddingRight="7dp"
+							android:paddingBottom="4dp"
+							android:text="@string/launcher_chip_avatars"
+							android:textColor="@color/vx_cyan"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="5dp"
+							android:background="@drawable/chip"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.12"
+							android:paddingLeft="7dp"
+							android:paddingTop="4dp"
+							android:paddingRight="7dp"
+							android:paddingBottom="4dp"
+							android:text="@string/launcher_chip_servers"
+							android:textColor="@color/vx_cyan"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+					</LinearLayout>
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="2dp"
+						android:layout_marginTop="11dp"
+						android:background="@drawable/accent_line" />
+
+					<!-- FIELD INTEL -->
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="10dp"
+						android:background="@drawable/panel_soft"
+						android:orientation="vertical"
+						android:paddingLeft="12dp"
+						android:paddingTop="9dp"
+						android:paddingRight="12dp"
+						android:paddingBottom="9dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.2"
+							android:text="@string/launcher_intel"
+							android:textColor="@color/vx_cyan"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="7dp"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.1"
+								android:text="@string/launcher_intel_signin"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="8sp" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:fontFamily="monospace"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_intel_signin_value"
+								android:textColor="@color/vx_text"
+								android:textSize="9sp" />
+						</LinearLayout>
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="5dp"
+							android:layout_marginBottom="5dp"
+							android:background="@drawable/divider" />
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.1"
+								android:text="@string/launcher_intel_port"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="8sp" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:fontFamily="monospace"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_intel_port_value"
+								android:textColor="@color/vx_cyan"
+								android:textSize="9sp" />
+						</LinearLayout>
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="5dp"
+							android:layout_marginBottom="5dp"
+							android:background="@drawable/divider" />
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.1"
+								android:text="@string/launcher_intel_engine"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="8sp" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:fontFamily="monospace"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_intel_engine_value"
+								android:textColor="@color/vx_text"
+								android:textSize="9sp" />
+						</LinearLayout>
+					</LinearLayout>
+				</LinearLayout>
+
+				<!-- LAUNCH CONFIG CARD -->
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="0.95"
+					android:background="@drawable/panel"
+					android:orientation="vertical"
+					android:paddingLeft="13dp"
+					android:paddingTop="11dp"
+					android:paddingRight="13dp"
+					android:paddingBottom="10dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.2"
+							android:shadowColor="#803FE6FF"
+							android:shadowDx="0"
+							android:shadowDy="0"
+							android:shadowRadius="8"
+							android:text="@string/launcher_config_title"
+							android:textColor="@color/vx_text"
+							android:textSize="11sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:text="@string/launcher_config_index"
+							android:textColor="@color/vx_cyan"
+							android:textSize="10sp" />
+					</LinearLayout>
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="1dp"
+						android:layout_marginTop="8dp"
+						android:layout_marginBottom="8dp"
+						android:background="@drawable/divider" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.16"
+						android:text="@string/launcher_config_cmdline"
+						android:textColor="@color/vx_muted"
+						android:textSize="8sp"
+						android:textStyle="bold" />
+
+					<EditText
+						android:id="@+id/edit_cmdline"
+						android:layout_width="match_parent"
+						android:layout_height="36dp"
+						android:layout_marginTop="4dp"
+						android:background="@drawable/field"
+						android:fontFamily="monospace"
+						android:gravity="center_vertical"
+						android:inputType="text"
+						android:maxLines="1"
+						android:paddingLeft="9dp"
+						android:paddingRight="9dp"
+						android:text="@string/default_commandline_arguments"
+						android:textColor="@color/vx_text"
+						android:textSize="10sp"
+						android:autofillHints=""
+						tools:ignore="LabelFor" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.16"
+						android:text="@string/launcher_config_gamedir"
+						android:textColor="@color/vx_muted"
+						android:textSize="8sp"
+						android:textStyle="bold" />
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<EditText
+							android:id="@+id/edit_gamepath"
+							android:layout_width="0dp"
+							android:layout_height="36dp"
+							android:layout_weight="1"
+							android:background="@drawable/field"
+							android:fontFamily="monospace"
+							android:gravity="center_vertical"
+							android:inputType="text"
+							android:maxLines="1"
+							android:paddingLeft="9dp"
+							android:paddingRight="9dp"
+							android:text="@string/default_gamedir"
+							android:textColor="@color/vx_text"
+							android:textSize="10sp"
+							android:autofillHints=""
+							tools:ignore="LabelFor" />
+
+						<Button
+							android:id="@+id/button_gamedir"
+							android:layout_width="wrap_content"
+							android:layout_height="36dp"
+							android:layout_marginStart="5dp"
+							android:background="@drawable/button_ghost"
+							android:drawableStart="@drawable/ic_folder"
+							android:drawablePadding="4dp"
+							android:fontFamily="sans-serif-condensed"
+							android:gravity="center"
+							android:letterSpacing="0.1"
+							android:minWidth="0dp"
+							android:minHeight="0dp"
+							android:paddingLeft="8dp"
+							android:paddingRight="10dp"
+							android:stateListAnimator="@null"
+							android:text="@string/launcher_config_set"
+							android:textAllCaps="false"
+							android:textColor="@color/vx_orange_hot"
+							android:textSize="9sp"
+							android:textStyle="bold" />
+					</LinearLayout>
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="1dp"
+						android:layout_marginTop="9dp"
+						android:layout_marginBottom="8dp"
+						android:background="@drawable/divider" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.16"
+						android:text="@string/launcher_config_system"
+						android:textColor="@color/vx_muted"
+						android:textSize="8sp"
+						android:textStyle="bold" />
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="6dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/launcher_config_gamefiles"
+							android:textColor="@color/vx_muted"
+							android:textSize="9sp" />
+
+						<TextView
+							android:id="@+id/config_status"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.08"
+							android:text="@string/launcher_status_missing_short"
+							android:textColor="@color/vx_orange"
+							android:textSize="9sp"
+							android:textStyle="bold" />
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="5dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/launcher_config_steam"
+							android:textColor="@color/vx_muted"
+							android:textSize="9sp" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.08"
+							android:text="@string/launcher_config_steam_value"
+							android:textColor="@color/vx_cyan"
+							android:textSize="9sp" />
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="5dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/launcher_config_renderer"
+							android:textColor="@color/vx_muted"
+							android:textSize="9sp" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.08"
+							android:text="@string/launcher_config_renderer_value"
+							android:textColor="@color/vx_cyan"
+							android:textSize="9sp" />
+					</LinearLayout>
+
+					<TextView
+						android:id="@+id/internal_debug_build_warning"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:fontFamily="sans-serif"
+						android:text="@string/internal_debug_build_warning"
+						android:textSize="9sp"
+						android:visibility="gone" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.06"
+						android:text="@string/launcher_config_hint"
+						android:textColor="@color/vx_muted_dim"
+						android:textSize="8sp" />
+				</LinearLayout>
+			</LinearLayout>
+		</ScrollView>
+
+		<!-- ================= FOOTER DOCK ================= -->
+		<LinearLayout
+			android:id="@+id/footer"
+			android:layout_width="match_parent"
+			android:layout_height="62dp"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/bg_footer"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="14dp"
+			android:paddingRight="10dp">
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<LinearLayout
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<View
+						android:id="@+id/status_dot"
+						android:layout_width="8dp"
+						android:layout_height="8dp"
+						android:background="@drawable/status_dot_warn" />
+
+					<TextView
+						android:id="@+id/status_text"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginStart="8dp"
+						android:fontFamily="sans-serif-condensed"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.14"
+						android:shadowColor="#803FE6FF"
+						android:shadowDx="0"
+						android:shadowDy="0"
+						android:shadowRadius="8"
+						android:text="@string/launcher_status_path"
+						android:textColor="@color/vx_orange"
+						android:textSize="11sp"
+						android:textStyle="bold" />
+				</LinearLayout>
+
+				<TextView
+					android:id="@+id/status_detail"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="16dp"
+					android:layout_marginTop="2dp"
+					android:fontFamily="sans-serif"
+					android:includeFontPadding="false"
+					android:text="@string/launcher_status_path_detail"
+					android:textColor="@color/vx_muted"
+					android:textSize="8.5sp" />
+			</LinearLayout>
+
+			<Button
+				android:id="@+id/button_about"
+				android:layout_width="104dp"
+				android:layout_height="40dp"
+				android:background="@drawable/button_ghost"
+				android:drawableStart="@drawable/ic_info"
+				android:drawablePadding="6dp"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.12"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:paddingLeft="8dp"
+				android:paddingRight="10dp"
+				android:stateListAnimator="@null"
+				android:text="@string/launcher_about"
+				android:textAllCaps="false"
+				android:textColor="@color/vx_text"
+				android:textSize="10sp"
+				android:textStyle="bold" />
+
+			<Button
+				android:id="@+id/button_launch"
+				android:layout_width="184dp"
+				android:layout_height="44dp"
+				android:layout_marginStart="8dp"
+				android:background="@drawable/button_primary"
+				android:drawableStart="@drawable/ic_play"
+				android:drawablePadding="8dp"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.16"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:paddingLeft="10dp"
+				android:paddingRight="14dp"
+				android:stateListAnimator="@null"
+				android:text="@string/launcher_deploy"
+				android:textAllCaps="false"
+				android:textColor="#080B12"
+				android:textSize="14sp"
+				android:textStyle="bold" />
+		</LinearLayout>
+	</LinearLayout>
+</FrameLayout>

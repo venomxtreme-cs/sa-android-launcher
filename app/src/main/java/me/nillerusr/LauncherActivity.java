@@ -10,6 +10,8 @@ import java.util.List;
 import org.libsdl.app.SDLActivity;
 
 import android.Manifest;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -18,10 +20,13 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Environment;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -42,6 +47,12 @@ public class LauncherActivity extends Activity
 
 	static EditText cmdArgs = null, GamePath = null;
 	public SharedPreferences mPref;
+
+	private TextView statusText;
+	private TextView statusDetail;
+	private TextView configStatus;
+	private View statusDot;
+	private ObjectAnimator statusPulse;
 
 	final static int REQUEST_PERMISSIONS = 42;
 
@@ -85,11 +96,10 @@ public class LauncherActivity extends Activity
 
 	public void onCreate( Bundle savedInstanceState )
 	{
+		setTheme( R.style.LauncherTheme );
 		super.onCreate( savedInstanceState );
 		PKG_NAME = getApplication().getPackageName();
 		requestWindowFeature( Window.FEATURE_NO_TITLE );
-
-		super.setTheme( 0x01030224 );
 
 		/*if( CertCheck.dumbAntiMoronCheck( this ) )
 		{
@@ -128,6 +138,26 @@ public class LauncherActivity extends Activity
 
 		cmdArgs.setText( mPref.getString( "argv", getString( R.string.default_commandline_arguments ) ) );
 		GamePath.setText( mPref.getString( "gamepath", getDefaultDir() + "/srceng" ) );
+
+		// HUD status bindings
+		statusText = findViewById( R.id.status_text );
+		statusDetail = findViewById( R.id.status_detail );
+		configStatus = findViewById( R.id.config_status );
+		statusDot = findViewById( R.id.status_dot );
+
+		GamePath.addTextChangedListener( new TextWatcher()
+		{
+			public void beforeTextChanged( CharSequence s, int start, int count, int after ) {}
+			public void onTextChanged( CharSequence s, int start, int before, int count ) {}
+
+			public void afterTextChanged( Editable s )
+			{
+				updateLaunchStatus();
+			}
+		} );
+
+		updateLaunchStatus();
+		animateLauncherIn();
 
 		// permissions check
 		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
@@ -285,6 +315,74 @@ public class LauncherActivity extends Activity
 		}
 
 		return "";
+	}
+
+	private void updateLaunchStatus()
+	{
+		if( statusText == null || GamePath == null )
+			return;
+
+		String path = GamePath.getText().toString().trim();
+		boolean ready = false;
+
+		if( !path.isEmpty() )
+		{
+			File gameDir = new File( path );
+			File strikeDir = new File( gameDir, "cstrike" );
+			ready = new File( strikeDir, "gameinfo.txt" ).isFile()
+					|| new File( strikeDir, "gameinfo.gi" ).isFile();
+		}
+
+		int accent = getColor( ready ? R.color.vx_green : R.color.vx_orange );
+
+		statusText.setText( ready ? R.string.launcher_status_ready : R.string.launcher_status_path );
+		statusText.setTextColor( accent );
+		statusDetail.setText( ready ? R.string.launcher_status_ready_detail : R.string.launcher_status_path_detail );
+		configStatus.setText( ready ? R.string.launcher_status_ready_short : R.string.launcher_status_missing_short );
+		configStatus.setTextColor( accent );
+		statusDot.setBackgroundResource( ready ? R.drawable.status_dot_ready : R.drawable.status_dot_warn );
+
+		if( statusPulse != null )
+			statusPulse.cancel();
+
+		statusDot.setAlpha( 1f );
+		statusPulse = ObjectAnimator.ofFloat( statusDot, "alpha", 1f, 0.3f );
+		statusPulse.setDuration( 1050 );
+		statusPulse.setRepeatCount( ValueAnimator.INFINITE );
+		statusPulse.setRepeatMode( ValueAnimator.REVERSE );
+		statusPulse.start();
+	}
+
+	private void animateLauncherIn()
+	{
+		View content = findViewById( R.id.launcher_content );
+		if( content == null )
+			return;
+
+		float density = getResources().getDisplayMetrics().density;
+		content.setAlpha( 0f );
+		content.setTranslationY( 10f * density );
+		content.post( () -> content.animate()
+				.alpha( 1f )
+				.translationY( 0f )
+				.setDuration( 420 )
+				.setInterpolator( new DecelerateInterpolator() )
+				.start() );
+	}
+
+	@Override
+	public void onResume()
+	{
+		super.onResume();
+		updateLaunchStatus();
+	}
+
+	@Override
+	public void onDestroy()
+	{
+		if( statusPulse != null )
+			statusPulse.cancel();
+		super.onDestroy();
 	}
 
 	public void aboutEngine( View view )

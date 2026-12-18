@@ -12,7 +12,7 @@ android {
 	}
 
 	namespace 'com.mohakun.cstrike'
-	compileSdk 29
+	compileSdk 34
 
 	packagingOptions {
 		jniLibs {

@@ -1,5 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<color name="hl_color">#F79A10</color>
+	<color name="hl_color">#FF9F1C</color>
 	<color name="spin_color">#3F3F3F</color>
+
+	<!-- VX neon-glass palette -->
+	<color name="vx_bg">#05070E</color>
+	<color name="vx_bg_deep">#010208</color>
+	<color name="vx_panel">#101827</color>
+	<color name="vx_panel_soft">#0A1120</color>
+	<color name="vx_stroke">#33FFFFFF</color>
+	<color name="vx_stroke_soft">#1FFFFFFF</color>
+	<color name="vx_orange">#FF9F1C</color>
+	<color name="vx_orange_hot">#FFC46B</color>
+	<color name="vx_orange_dim">#8A5200</color>
+	<color name="vx_cyan">#3FE6FF</color>
+	<color name="vx_cyan_hot">#9FF7FF</color>
+	<color name="vx_cyan_dim">#0C5D6E</color>
+	<color name="vx_magenta">#FF4FD8</color>
+	<color name="vx_text">#F5FAFF</color>
+	<color name="vx_muted">#9AAEC6</color>
+	<color name="vx_muted_dim">#5F7288</color>
+	<color name="vx_green">#59F7A5</color>
+	<color name="vx_red">#FF5A7A</color>
 </resources>
