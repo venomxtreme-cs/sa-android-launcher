@@ -1,0 +1,689 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/vx_bg">
+
+	<me.nillerusr.TacticalBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:id="@+id/about_content"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:paddingLeft="16dp"
+		android:paddingTop="12dp"
+		android:paddingRight="16dp"
+		android:paddingBottom="10dp">
+
+		<!-- ================= HEADER ================= -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="54dp"
+			android:background="@drawable/bg_header"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="12dp"
+			android:paddingRight="8dp">
+
+			<ImageView
+				android:layout_width="36dp"
+				android:layout_height="36dp"
+				android:contentDescription="@string/launcher_icon_description"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_launcher" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="11dp"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.18"
+					android:shadowColor="#993FE6FF"
+					android:shadowDx="0"
+					android:shadowDy="0"
+					android:shadowRadius="10"
+					android:text="@string/about_header_title"
+					android:textColor="@color/vx_text"
+					android:textSize="19sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="2dp"
+					android:fontFamily="sans-serif"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.2"
+					android:text="@string/about_header_tagline"
+					android:textColor="@color/vx_muted"
+					android:textSize="8sp" />
+			</LinearLayout>
+
+			<ImageButton
+				android:id="@+id/about_button_close"
+				android:layout_width="40dp"
+				android:layout_height="40dp"
+				android:background="@drawable/button_ghost"
+				android:contentDescription="@string/about_close"
+				android:padding="10dp"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_close" />
+		</LinearLayout>
+
+		<!-- ================= BODY ================= -->
+		<ScrollView
+			android:id="@+id/about_scroll"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_marginTop="12dp"
+			android:layout_weight="1"
+			android:fillViewport="true"
+			android:overScrollMode="never"
+			android:scrollbars="none">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:baselineAligned="false"
+				android:orientation="horizontal"
+				android:paddingBottom="4dp">
+
+				<!-- LEFT COLUMN: HERO + CREDITS -->
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="12dp"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:background="@drawable/panel"
+						android:orientation="vertical"
+						android:paddingLeft="14dp"
+						android:paddingTop="13dp"
+						android:paddingRight="14dp"
+						android:paddingBottom="13dp">
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<FrameLayout
+								android:layout_width="64dp"
+								android:layout_height="64dp"
+								android:background="@drawable/ring_logo">
+
+								<ImageView
+									android:layout_width="48dp"
+									android:layout_height="48dp"
+									android:layout_gravity="center"
+									android:contentDescription="@string/launcher_icon_description"
+									android:scaleType="fitCenter"
+									android:src="@drawable/ic_launcher" />
+							</FrameLayout>
+
+							<LinearLayout
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_marginStart="13dp"
+								android:layout_weight="1"
+								android:orientation="vertical">
+
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginTop="3dp"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.04"
+									android:shadowColor="#B33FE6FF"
+									android:shadowDx="0"
+									android:shadowDy="0"
+									android:shadowRadius="14"
+									android:text="@string/about_hero_title"
+									android:textColor="@color/vx_text"
+									android:textSize="24sp"
+									android:textStyle="bold" />
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginTop="2dp"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.12"
+									android:text="@string/about_hero_subtitle"
+									android:textColor="@color/vx_orange_hot"
+									android:textSize="10.5sp"
+									android:textStyle="bold" />
+							</LinearLayout>
+						</LinearLayout>
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="11dp"
+							android:layout_marginBottom="9dp"
+							android:background="@drawable/divider" />
+
+						<LinearLayout
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:background="@drawable/chip"
+								android:fontFamily="sans-serif-condensed"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.12"
+								android:paddingLeft="7dp"
+								android:paddingTop="4dp"
+								android:paddingRight="7dp"
+								android:paddingBottom="4dp"
+								android:text="@string/about_chip_protocol"
+								android:textColor="@color/vx_cyan"
+								android:textSize="8sp"
+								android:textStyle="bold" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:layout_marginStart="5dp"
+								android:background="@drawable/chip"
+								android:fontFamily="sans-serif-condensed"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.12"
+								android:paddingLeft="7dp"
+								android:paddingTop="4dp"
+								android:paddingRight="7dp"
+								android:paddingBottom="4dp"
+								android:text="@string/about_chip_renderer"
+								android:textColor="@color/vx_cyan"
+								android:textSize="8sp"
+								android:textStyle="bold" />
+
+						</LinearLayout>
+
+					</LinearLayout>
+
+					<!-- CREDITS + LEGAL -->
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="11dp"
+						android:background="@drawable/panel_soft"
+						android:orientation="vertical"
+						android:paddingLeft="14dp"
+						android:paddingTop="12dp"
+						android:paddingRight="14dp"
+						android:paddingBottom="12dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.2"
+							android:text="@string/about_credits_title"
+							android:textColor="@color/vx_cyan"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="6dp"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.1"
+							android:text="@string/about_credits_names"
+							android:textColor="@color/vx_text"
+							android:textSize="13sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="2dp"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/about_credits_note"
+							android:textColor="@color/vx_muted"
+							android:textSize="9sp" />
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="9dp"
+							android:layout_marginBottom="8dp"
+							android:background="@drawable/divider" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.2"
+							android:text="@string/about_legal_title"
+							android:textColor="@color/vx_muted"
+							android:textSize="8sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="5dp"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/about_legal_commercial"
+							android:textColor="@color/vx_orange_hot"
+							android:textSize="9.5sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="3dp"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/about_legal_valve"
+							android:textColor="@color/vx_muted"
+							android:textSize="9sp" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="3dp"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:text="@string/about_legal_trademark"
+							android:textColor="@color/vx_muted_dim"
+							android:textSize="8.5sp" />
+					</LinearLayout>
+				</LinearLayout>
+
+				<!-- RIGHT COLUMN: DEVELOPERS -->
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginBottom="8dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="sans-serif"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.22"
+							android:text="@string/about_section_developers"
+							android:textColor="@color/vx_cyan"
+							android:textSize="9sp"
+							android:textStyle="bold" />
+
+						<View
+							android:layout_width="0dp"
+							android:layout_height="1dp"
+							android:layout_marginStart="10dp"
+							android:layout_marginEnd="10dp"
+							android:layout_weight="1"
+							android:background="@drawable/divider" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:text="@string/about_section_index"
+							android:textColor="@color/vx_cyan"
+							android:textSize="9sp" />
+					</LinearLayout>
+
+					<!-- DEVELOPER: VXCS -->
+					<LinearLayout
+						android:id="@+id/about_dev_vx"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:background="@drawable/card_creator_cyan"
+						android:clickable="true"
+						android:focusable="true"
+						android:orientation="vertical"
+						android:paddingLeft="12dp"
+						android:paddingTop="11dp"
+						android:paddingRight="12dp"
+						android:paddingBottom="10dp">
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<FrameLayout
+								android:layout_width="64dp"
+								android:layout_height="64dp"
+								android:background="@drawable/ring_avatar_cyan">
+
+								<ImageView
+									android:id="@+id/about_dev_vx_avatar"
+									android:layout_width="54dp"
+									android:layout_height="54dp"
+									android:layout_gravity="center"
+									android:background="@drawable/avatar_clip"
+									android:clipToOutline="true"
+									android:contentDescription="@string/about_dev_vx_avatar_desc"
+									android:scaleType="centerCrop"
+									android:src="@drawable/about_avatar_vx" />
+							</FrameLayout>
+
+							<LinearLayout
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_marginStart="12dp"
+								android:layout_weight="1"
+								android:orientation="vertical">
+
+								<TextView
+									android:id="@+id/about_dev_vx_name"
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.08"
+									android:shadowColor="#993FE6FF"
+									android:shadowDx="0"
+									android:shadowDy="0"
+									android:shadowRadius="8"
+									android:text="@string/about_dev_vx_name"
+									android:textColor="@color/vx_text"
+									android:textSize="16sp"
+									android:textStyle="bold" />
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginTop="3dp"
+									android:fontFamily="monospace"
+									android:includeFontPadding="false"
+									android:text="@string/about_dev_vx_handle"
+									android:textColor="@color/vx_cyan"
+									android:textSize="10sp" />
+
+							</LinearLayout>
+						</LinearLayout>
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="9dp"
+							android:layout_marginBottom="8dp"
+							android:background="@drawable/divider" />
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.16"
+								android:text="@string/about_tap_channel"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="8sp" />
+
+							<LinearLayout
+								android:layout_width="wrap_content"
+								android:layout_height="29dp"
+								android:background="@drawable/button_youtube"
+								android:gravity="center_vertical"
+								android:orientation="horizontal"
+								android:paddingLeft="10dp"
+								android:paddingRight="12dp">
+
+								<ImageView
+									android:layout_width="13dp"
+									android:layout_height="13dp"
+									android:contentDescription="@string/about_youtube"
+									android:src="@drawable/ic_youtube" />
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginStart="5dp"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.12"
+									android:text="@string/about_youtube"
+									android:textColor="#FFFFFF"
+									android:textSize="9sp"
+									android:textStyle="bold" />
+							</LinearLayout>
+						</LinearLayout>
+					</LinearLayout>
+
+					<!-- DEVELOPER: POWERSIDERS CS -->
+					<LinearLayout
+						android:id="@+id/about_dev_moha"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="10dp"
+						android:background="@drawable/card_creator_orange"
+						android:clickable="true"
+						android:focusable="true"
+						android:orientation="vertical"
+						android:paddingLeft="12dp"
+						android:paddingTop="11dp"
+						android:paddingRight="12dp"
+						android:paddingBottom="10dp">
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<FrameLayout
+								android:layout_width="64dp"
+								android:layout_height="64dp"
+								android:background="@drawable/ring_avatar_orange">
+
+								<ImageView
+									android:id="@+id/about_dev_moha_avatar"
+									android:layout_width="54dp"
+									android:layout_height="54dp"
+									android:layout_gravity="center"
+									android:background="@drawable/avatar_clip"
+									android:clipToOutline="true"
+									android:contentDescription="@string/about_dev_moha_avatar_desc"
+									android:scaleType="centerCrop"
+									android:src="@drawable/about_avatar_moha" />
+							</FrameLayout>
+
+							<LinearLayout
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_marginStart="12dp"
+								android:layout_weight="1"
+								android:orientation="vertical">
+
+								<TextView
+									android:id="@+id/about_dev_moha_name"
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.08"
+									android:shadowColor="#99FF9F1C"
+									android:shadowDx="0"
+									android:shadowDy="0"
+									android:shadowRadius="8"
+									android:text="@string/about_dev_moha_name"
+									android:textColor="@color/vx_text"
+									android:textSize="16sp"
+									android:textStyle="bold" />
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginTop="3dp"
+									android:fontFamily="monospace"
+									android:includeFontPadding="false"
+									android:text="@string/about_dev_moha_handle"
+									android:textColor="@color/vx_orange_hot"
+									android:textSize="10sp" />
+
+							</LinearLayout>
+						</LinearLayout>
+
+						<View
+							android:layout_width="match_parent"
+							android:layout_height="1dp"
+							android:layout_marginTop="9dp"
+							android:layout_marginBottom="8dp"
+							android:background="@drawable/divider" />
+
+						<LinearLayout
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:gravity="center_vertical"
+							android:orientation="horizontal">
+
+							<TextView
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:letterSpacing="0.16"
+								android:text="@string/about_tap_channel"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="8sp" />
+
+							<LinearLayout
+								android:layout_width="wrap_content"
+								android:layout_height="29dp"
+								android:background="@drawable/button_youtube"
+								android:gravity="center_vertical"
+								android:orientation="horizontal"
+								android:paddingLeft="10dp"
+								android:paddingRight="12dp">
+
+								<ImageView
+									android:layout_width="13dp"
+									android:layout_height="13dp"
+									android:contentDescription="@string/about_youtube"
+									android:src="@drawable/ic_youtube" />
+
+								<TextView
+									android:layout_width="wrap_content"
+									android:layout_height="wrap_content"
+									android:layout_marginStart="5dp"
+									android:fontFamily="sans-serif-condensed"
+									android:includeFontPadding="false"
+									android:letterSpacing="0.12"
+									android:text="@string/about_youtube"
+									android:textColor="#FFFFFF"
+									android:textSize="9sp"
+									android:textStyle="bold" />
+							</LinearLayout>
+						</LinearLayout>
+					</LinearLayout>
+				</LinearLayout>
+			</LinearLayout>
+		</ScrollView>
+
+		<!-- ================= FOOTER DOCK ================= -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/bg_footer"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="14dp"
+			android:paddingTop="8dp"
+			android:paddingRight="10dp"
+			android:paddingBottom="8dp">
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.14"
+					android:shadowColor="#66FF9F1C"
+					android:shadowDx="0"
+					android:shadowDy="0"
+					android:shadowRadius="8"
+					android:text="@string/about_footer_title"
+					android:textColor="@color/vx_orange_hot"
+					android:textSize="10sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="3dp"
+					android:fontFamily="sans-serif"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.16"
+					android:text="@string/about_footer_sub"
+					android:textColor="@color/vx_muted"
+					android:textSize="8sp" />
+			</LinearLayout>
+
+			<Button
+				android:id="@+id/about_button_ok"
+				android:layout_width="160dp"
+				android:layout_height="42dp"
+				android:background="@drawable/button_primary"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.16"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:paddingLeft="12dp"
+				android:paddingRight="12dp"
+				android:stateListAnimator="@null"
+				android:text="@string/about_close"
+				android:textAllCaps="false"
+				android:textColor="#080B12"
+				android:textSize="13sp"
+				android:textStyle="bold" />
+		</LinearLayout>
+	</LinearLayout>
+</FrameLayout>

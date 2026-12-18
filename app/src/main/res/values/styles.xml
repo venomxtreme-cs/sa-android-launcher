@@ -11,4 +11,10 @@
 		<item name="android:navigationBarColor">@color/vx_bg</item>
 		<item name="android:windowLightStatusBar">false</item>
 	</style>
+
+	<style name="AboutDialogTheme" parent="@style/LauncherTheme">
+		<item name="android:windowIsFloating">false</item>
+		<item name="android:windowBackground">@android:color/transparent</item>
+		<item name="android:backgroundDimEnabled">false</item>
+	</style>
 </resources>

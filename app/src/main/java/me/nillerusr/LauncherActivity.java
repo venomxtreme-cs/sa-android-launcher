@@ -1,11 +1,18 @@
 package me.nillerusr;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.RandomAccessFile;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.libsdl.app.SDLActivity;
 
@@ -15,20 +22,30 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
+import android.text.Html;
 import android.text.TextWatcher;
-import android.text.method.LinkMovementMethod;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -112,6 +129,16 @@ public class LauncherActivity extends Activity
 		mPref = getSharedPreferences( "mod", 0 );
 
 		setContentView( R.layout.activity_launcher );
+
+		// Keep the initial viewport at the top: without this the focused path field
+		// makes the ScrollView scroll down on first layout and clips the hero.
+		View launcherContent = findViewById( R.id.launcher_content );
+		launcherContent.setFocusableInTouchMode( true );
+		launcherContent.requestFocus();
+
+		View bodyScroll = findViewById( R.id.body_scroll );
+		if( bodyScroll != null )
+			bodyScroll.post( () -> bodyScroll.scrollTo( 0, 0 ) );
 
 		cmdArgs = findViewById( R.id.edit_cmdline );
 		GamePath = findViewById( R.id.edit_gamepath );
@@ -385,23 +412,271 @@ public class LauncherActivity extends Activity
 		super.onDestroy();
 	}
 
+	private static final String ABOUT_PREFS = "about_cache";
+	private static final String[] ABOUT_DEV_KEYS = { "vx", "moha" };
+	private static final String[] ABOUT_DEV_HANDLES = { "vxmohamedytofficials", "moha_kun" };
+	private static final String[] ABOUT_DEV_URLS = {
+			"https://youtube.com/@vxmohamedytofficials",
+			"https://youtube.com/@moha_kun"
+	};
+
+	private static class DeveloperProfile
+	{
+		String name;
+		byte[] avatar;
+	}
+
 	public void aboutEngine( View view )
 	{
-		final Activity a = this;
-		this.runOnUiThread( () ->
+		final Dialog dialog = new Dialog( this, R.style.AboutDialogTheme );
+		dialog.requestWindowFeature( Window.FEATURE_NO_TITLE );
+		dialog.setContentView( R.layout.dialog_about );
+		dialog.setCancelable( true );
+
+		Window window = dialog.getWindow();
+		if( window != null )
 		{
-			final Dialog dialog = new Dialog( a );
-			dialog.requestWindowFeature( Window.FEATURE_NO_TITLE ); // hide the dialog title
-			dialog.setContentView( R.layout.about );
-			dialog.setCancelable( true );
-			dialog.show();
+			window.setBackgroundDrawable( new ColorDrawable( Color.TRANSPARENT ) );
+			window.setStatusBarColor( Color.TRANSPARENT );
+			window.setNavigationBarColor( getColor( R.color.vx_bg ) );
+		}
 
-			TextView Links = dialog.findViewById( R.id.about_links );
-			Links.setMovementMethod( LinkMovementMethod.getInstance() );
+		dialog.findViewById( R.id.about_button_ok ).setOnClickListener( v -> dialog.cancel() );
+		dialog.findViewById( R.id.about_button_close ).setOnClickListener( v -> dialog.cancel() );
+		dialog.findViewById( R.id.about_dev_vx ).setOnClickListener( v -> openUrl( ABOUT_DEV_URLS[ 0 ] ) );
+		dialog.findViewById( R.id.about_dev_moha ).setOnClickListener( v -> openUrl( ABOUT_DEV_URLS[ 1 ] ) );
 
-			dialog.findViewById( R.id.about_button_ok ).setOnClickListener( v -> dialog.cancel() );
+		// Keep the dialog viewport at the top and off the focus-scroll path.
+		View aboutContent = dialog.findViewById( R.id.about_content );
+		aboutContent.setFocusableInTouchMode( true );
+		aboutContent.requestFocus();
 
-		} );
+		ScrollView aboutScroll = dialog.findViewById( R.id.about_scroll );
+		if( aboutScroll != null )
+			aboutScroll.post( () -> aboutScroll.scrollTo( 0, 0 ) );
+
+		final ImageView[] avatars = {
+				(ImageView) dialog.findViewById( R.id.about_dev_vx_avatar ),
+				(ImageView) dialog.findViewById( R.id.about_dev_moha_avatar )
+		};
+		final TextView[] names = {
+				(TextView) dialog.findViewById( R.id.about_dev_vx_name ),
+				(TextView) dialog.findViewById( R.id.about_dev_moha_name )
+		};
+
+		refreshDeveloperProfiles( dialog, avatars, names );
+
+		animateAboutIn( dialog );
+		dialog.show();
+
+		// Some OEM builds only honour match_parent for a non-floating dialog after show().
+		if( window != null )
+			window.setLayout( ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT );
+	}
+
+	private void refreshDeveloperProfiles( final Dialog dialog, final ImageView[] avatars, final TextView[] names )
+	{
+		final SharedPreferences cache = getSharedPreferences( ABOUT_PREFS, Context.MODE_PRIVATE );
+
+		new Thread( () ->
+		{
+			for( int i = 0; i < ABOUT_DEV_KEYS.length; i++ )
+			{
+				final int idx = i;
+				final String key = ABOUT_DEV_KEYS[ idx ];
+
+				// Show the last known profile right away, then refresh it from YouTube.
+				final Bitmap cachedAvatar = loadCachedAvatar( key );
+				final String cachedName = cache.getString( "name_" + key, "" );
+				if( cachedAvatar != null || !cachedName.isEmpty() )
+				{
+					runOnUiThread( () ->
+					{
+						if( !cachedName.isEmpty() )
+							names[ idx ].setText( cachedName );
+						if( cachedAvatar != null )
+							avatars[ idx ].setImageBitmap( cachedAvatar );
+					} );
+				}
+
+				final DeveloperProfile fresh = fetchDeveloperProfile( ABOUT_DEV_HANDLES[ idx ] );
+				if( fresh == null )
+					continue;
+
+				if( fresh.name != null && !fresh.name.isEmpty() )
+					cache.edit().putString( "name_" + key, fresh.name ).apply();
+				if( fresh.avatar != null )
+					saveCachedAvatar( key, fresh.avatar );
+
+				final Bitmap freshBitmap = fresh.avatar != null
+						? BitmapFactory.decodeByteArray( fresh.avatar, 0, fresh.avatar.length )
+						: null;
+
+				runOnUiThread( () ->
+				{
+					if( fresh.name != null && !fresh.name.isEmpty() )
+						names[ idx ].setText( fresh.name );
+					if( freshBitmap != null )
+						avatars[ idx ].setImageBitmap( freshBitmap );
+				} );
+			}
+		}, "about-profile-refresh" ).start();
+	}
+
+	private void openUrl( String url )
+	{
+		try
+		{
+			Intent intent = new Intent( Intent.ACTION_VIEW, Uri.parse( url ) );
+			intent.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
+			startActivity( intent );
+		}
+		catch( ActivityNotFoundException e )
+		{
+			Toast.makeText( this, R.string.about_no_browser, Toast.LENGTH_SHORT ).show();
+		}
+	}
+
+	private void animateAboutIn( Dialog dialog )
+	{
+		View content = dialog.findViewById( R.id.about_content );
+		if( content == null )
+			return;
+
+		float density = getResources().getDisplayMetrics().density;
+		content.setAlpha( 0f );
+		content.setTranslationY( 12f * density );
+		content.post( () -> content.animate()
+				.alpha( 1f )
+				.translationY( 0f )
+				.setDuration( 380 )
+				.setInterpolator( new DecelerateInterpolator() )
+				.start() );
+	}
+
+	private File avatarCacheFile( String key )
+	{
+		return new File( getFilesDir(), "about_avatar_" + key + ".jpg" );
+	}
+
+	private Bitmap loadCachedAvatar( String key )
+	{
+		try
+		{
+			File file = avatarCacheFile( key );
+			if( !file.isFile() || file.length() == 0 )
+				return null;
+			return BitmapFactory.decodeFile( file.getAbsolutePath() );
+		}
+		catch( Exception e )
+		{
+			return null;
+		}
+	}
+
+	private void saveCachedAvatar( String key, byte[] data )
+	{
+		try
+		{
+			File tmp = new File( getFilesDir(), "about_avatar_" + key + ".tmp" );
+			try( FileOutputStream out = new FileOutputStream( tmp ) )
+			{
+				out.write( data );
+			}
+			File dest = avatarCacheFile( key );
+			if( !tmp.renameTo( dest ) )
+			{
+				try( FileOutputStream out = new FileOutputStream( dest ) )
+				{
+					out.write( data );
+				}
+				tmp.delete();
+			}
+		}
+		catch( Exception e )
+		{
+			Log.w( TAG, "about: failed to cache avatar " + key, e );
+		}
+	}
+
+	private static byte[] httpGet( String url, int maxBytes ) throws IOException
+	{
+		HttpURLConnection conn = (HttpURLConnection) new URL( url ).openConnection();
+		conn.setConnectTimeout( 10000 );
+		conn.setReadTimeout( 15000 );
+		conn.setInstanceFollowRedirects( true );
+		conn.setRequestProperty( "User-Agent",
+				"Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" );
+		conn.setRequestProperty( "Accept-Language", "en-US,en;q=0.9" );
+		try
+		{
+			if( conn.getResponseCode() != HttpURLConnection.HTTP_OK )
+				return null;
+
+			try( InputStream in = conn.getInputStream(); ByteArrayOutputStream out = new ByteArrayOutputStream() )
+			{
+				byte[] buf = new byte[ 8192 ];
+				int read;
+				while( ( read = in.read( buf ) ) != -1 )
+				{
+					out.write( buf, 0, read );
+					if( out.size() > maxBytes )
+						break;
+				}
+				return out.toByteArray();
+			}
+		}
+		finally
+		{
+			conn.disconnect();
+		}
+	}
+
+	private DeveloperProfile fetchDeveloperProfile( String handle )
+	{
+		try
+		{
+			byte[] pageBytes = httpGet( "https://www.youtube.com/@" + handle, 3 * 1024 * 1024 );
+			if( pageBytes == null )
+				return null;
+
+			String page = new String( pageBytes, "UTF-8" );
+			DeveloperProfile profile = new DeveloperProfile();
+
+			Matcher title = Pattern.compile( "<meta property=\"og:title\" content=\"([^\"]*)\"" ).matcher( page );
+			if( title.find() )
+			{
+				String name = Html.fromHtml( title.group( 1 ), Html.FROM_HTML_MODE_LEGACY ).toString().trim();
+				name = name.replaceAll( "\\s+", " " );
+				if( name.length() > 42 )
+					name = name.substring( 0, 41 ).trim() + "\u2026";
+				profile.name = name.toUpperCase( Locale.US );
+			}
+
+			Matcher avatar = Pattern.compile( "https://yt3\\.googleusercontent\\.com/[A-Za-z0-9_\\-]+" ).matcher( page );
+			if( avatar.find() )
+			{
+				try
+				{
+					byte[] img = httpGet( avatar.group() + "=s256-c-k-c0x00ffffff-no-rj", 1024 * 1024 );
+					if( img != null && img.length > 0 && BitmapFactory.decodeByteArray( img, 0, img.length ) != null )
+						profile.avatar = img;
+				}
+				catch( Exception e )
+				{
+					Log.w( TAG, "about: avatar download failed for @" + handle, e );
+				}
+			}
+
+			if( ( profile.name == null || profile.name.isEmpty() ) && profile.avatar == null )
+				return null;
+			return profile;
+		}
+		catch( Exception e )
+		{
+			Log.w( TAG, "about: profile refresh failed for @" + handle, e );
+			return null;
+		}
 	}
 
 	public void saveSettings( SharedPreferences.Editor editor )

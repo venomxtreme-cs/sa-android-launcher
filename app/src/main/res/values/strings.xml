@@ -20,22 +20,18 @@
 	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run VX Client.</string>
 
 	<!-- VX launcher HUD -->
-	<string name="launcher_tagline" translatable="false">COUNTER-STRIKE: SOURCE // ANDROID</string>
-	<string name="launcher_protocol" translatable="false">PROTOCOL 25</string>
-	<string name="launcher_eyebrow" translatable="false">TACTICAL DEPLOYMENT // 2026</string>
+	<string name="launcher_tagline" translatable="false">SOURCE ENGINE ANDROID</string>
+	<string name="launcher_protocol" translatable="false">v96</string>
 	<string name="launcher_title" translatable="false">COUNTER-STRIKE</string>
 	<string name="launcher_subtitle" translatable="false">SOURCE // ANDROID</string>
-	<string name="launcher_description" translatable="false">PC protocol. Real Steam identity. Full-speed Source on Android.</string>
-	<string name="launcher_chip_steam" translatable="false">STEAM AUTH</string>
-	<string name="launcher_chip_avatars" translatable="false">REAL AVATARS</string>
-	<string name="launcher_chip_servers" translatable="false">PC SERVERS</string>
+	<string name="launcher_description" translatable="false">Tactical FPS classic, rebuilt for Android.</string>
 	<string name="launcher_intel" translatable="false">FIELD INTEL</string>
 	<string name="launcher_intel_signin" translatable="false">SIGN-IN</string>
 	<string name="launcher_intel_signin_value" translatable="false">STEAM COMPANION</string>
 	<string name="launcher_intel_port" translatable="false">AUTH PORT</string>
 	<string name="launcher_intel_port_value" translatable="false">127.0.0.1:27099</string>
 	<string name="launcher_intel_engine" translatable="false">ENGINE</string>
-	<string name="launcher_intel_engine_value" translatable="false">SOURCE / PROTOCOL 25</string>
+	<string name="launcher_intel_engine_value" translatable="false">SOURCE / v96</string>
 	<string name="launcher_config_title" translatable="false">LAUNCH CONFIG</string>
 	<string name="launcher_config_index" translatable="false">01</string>
 	<string name="launcher_config_cmdline" translatable="false">COMMAND LINE</string>
@@ -56,6 +52,36 @@
 	<string name="launcher_about" translatable="false">ABOUT</string>
 	<string name="launcher_deploy" translatable="false">DEPLOY</string>
 	<string name="launcher_config_hint" translatable="false">Settings save automatically.</string>
+
+	<!-- VX About dialog -->
+	<string name="app_name" translatable="false">CS:S Android</string>
+	<string name="about_header_title" translatable="false">ABOUT</string>
+	<string name="about_header_tagline" translatable="false">DEVELOPERS // CREDITS</string>
+	<string name="about_hero_title" translatable="false">COUNTER-STRIKE</string>
+	<string name="about_hero_subtitle" translatable="false">SOURCE // ANDROID</string>
+	<string name="about_chip_protocol" translatable="false">v96</string>
+	<string name="about_chip_renderer" translatable="false">GLES 3.2</string>
+	<string name="about_section_developers" translatable="false">DEVELOPERS</string>
+	<string name="about_section_index" translatable="false">01</string>
+	<string name="about_dev_vx_name" translatable="false">VXCS</string>
+	<string name="about_dev_vx_handle" translatable="false">@vxmohamedytofficials</string>
+	<string name="about_dev_vx_avatar_desc" translatable="false">VXCS YouTube avatar</string>
+	<string name="about_dev_moha_name" translatable="false">POWERSIDERS CS</string>
+	<string name="about_dev_moha_handle" translatable="false">@moha_kun</string>
+	<string name="about_dev_moha_avatar_desc" translatable="false">PowerSiderS CS YouTube avatar</string>
+	<string name="about_youtube" translatable="false">YOUTUBE</string>
+	<string name="about_tap_channel" translatable="false">TAP TO OPEN CHANNEL</string>
+	<string name="about_credits_title" translatable="false">SOURCE ENGINE ANDROID PORT</string>
+	<string name="about_credits_names" translatable="false">nillerusr  //  jusic</string>
+	<string name="about_credits_note" translatable="false">Base Source Engine Android port.</string>
+	<string name="about_legal_title" translatable="false">LEGAL</string>
+	<string name="about_legal_commercial" translatable="false">Not for commercial purposes.</string>
+	<string name="about_legal_valve" translatable="false">Copyright (c) Valve Corporation. All rights reserved.</string>
+	<string name="about_legal_trademark" translatable="false">Counter-Strike: Source is a trademark of Valve Corporation.</string>
+	<string name="about_footer_title" translatable="false">THANK YOU FOR PLAYING</string>
+	<string name="about_footer_sub" translatable="false">ANDROID // 2026</string>
+	<string name="about_close" translatable="false">CLOSE</string>
+	<string name="about_no_browser" translatable="false">No app found to open YouTube.</string>
 
 	<!-- New About dialog stuff -->
 	<string name="about_links" translatable="false">
