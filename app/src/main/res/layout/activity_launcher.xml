@@ -55,21 +55,11 @@
 					android:shadowDx="0"
 					android:shadowDy="0"
 					android:shadowRadius="10"
-					android:text="@string/mod_name"
+					android:text="@string/launcher_header_title"
 					android:textColor="@color/vx_text"
-					android:textSize="22sp"
+					android:textSize="16sp"
 					android:textStyle="bold" />
 
-				<TextView
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="2dp"
-					android:fontFamily="sans-serif"
-					android:includeFontPadding="false"
-					android:letterSpacing="0.18"
-					android:text="@string/launcher_tagline"
-					android:textColor="@color/vx_muted"
-					android:textSize="8sp" />
 			</LinearLayout>
 
 			<LinearLayout
@@ -134,7 +124,7 @@
 					android:shadowRadius="14"
 					android:text="@string/launcher_title"
 					android:textColor="@color/vx_text"
-					android:textSize="31sp"
+					android:textSize="24sp"
 					android:textStyle="bold" />
 
 				<TextView
@@ -150,18 +140,9 @@
 					android:shadowRadius="8"
 					android:text="@string/launcher_subtitle"
 					android:textColor="@color/vx_orange_hot"
-					android:textSize="15sp"
+					android:textSize="13sp"
 					android:textStyle="bold" />
 
-				<TextView
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="6dp"
-					android:fontFamily="sans-serif"
-					android:lineSpacingExtra="2dp"
-					android:text="@string/launcher_description"
-					android:textColor="@color/vx_muted"
-					android:textSize="11.5sp" />
 
 
 				<View

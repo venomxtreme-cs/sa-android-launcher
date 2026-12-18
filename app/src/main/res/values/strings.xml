@@ -20,11 +20,10 @@
 	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run VX Client.</string>
 
 	<!-- VX launcher HUD -->
-	<string name="launcher_tagline" translatable="false">SOURCE ENGINE ANDROID</string>
+	<string name="launcher_header_title" translatable="false">SOURCE ENGINE ANDROID</string>
 	<string name="launcher_protocol" translatable="false">v96</string>
-	<string name="launcher_title" translatable="false">COUNTER-STRIKE</string>
-	<string name="launcher_subtitle" translatable="false">SOURCE // ANDROID</string>
-	<string name="launcher_description" translatable="false">Tactical FPS classic, rebuilt for Android.</string>
+	<string name="launcher_title" translatable="false">TACTICAL FPS CLASSIC</string>
+	<string name="launcher_subtitle" translatable="false">REBUILT FOR ANDROID</string>
 	<string name="launcher_intel" translatable="false">FIELD INTEL</string>
 	<string name="launcher_intel_signin" translatable="false">SIGN-IN</string>
 	<string name="launcher_intel_signin_value" translatable="false">STEAM COMPANION</string>
@@ -57,11 +56,9 @@
 	<string name="app_name" translatable="false">CS:S Android</string>
 	<string name="about_header_title" translatable="false">ABOUT</string>
 	<string name="about_header_tagline" translatable="false">DEVELOPERS // CREDITS</string>
-	<string name="about_hero_title" translatable="false">COUNTER-STRIKE</string>
-	<string name="about_hero_subtitle" translatable="false">SOURCE // ANDROID</string>
-	<string name="about_chip_protocol" translatable="false">v96</string>
-	<string name="about_chip_renderer" translatable="false">GLES 3.2</string>
 	<string name="about_section_developers" translatable="false">DEVELOPERS</string>
+	<string name="about_section_credits" translatable="false">CREDITS</string>
+	<string name="about_section_index_credits" translatable="false">02</string>
 	<string name="about_section_index" translatable="false">01</string>
 	<string name="about_dev_vx_name" translatable="false">VXCS</string>
 	<string name="about_dev_vx_handle" translatable="false">@vxmohamedytofficials</string>

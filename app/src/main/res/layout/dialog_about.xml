@@ -97,124 +97,6 @@
 				android:orientation="vertical"
 				android:paddingBottom="4dp">
 
-				<!-- HERO -->
-				<LinearLayout
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:background="@drawable/panel"
-					android:orientation="vertical"
-					android:paddingLeft="14dp"
-					android:paddingTop="14dp"
-					android:paddingRight="14dp"
-					android:paddingBottom="13dp">
-
-					<LinearLayout
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:gravity="center_vertical"
-						android:orientation="horizontal">
-
-						<FrameLayout
-							android:layout_width="68dp"
-							android:layout_height="68dp"
-							android:background="@drawable/ring_logo">
-
-							<ImageView
-								android:layout_width="52dp"
-								android:layout_height="52dp"
-								android:layout_gravity="center"
-								android:contentDescription="@string/launcher_icon_description"
-								android:scaleType="fitCenter"
-								android:src="@drawable/ic_launcher" />
-						</FrameLayout>
-
-						<LinearLayout
-							android:layout_width="0dp"
-							android:layout_height="wrap_content"
-							android:layout_marginStart="14dp"
-							android:layout_weight="1"
-							android:orientation="vertical">
-
-
-							<TextView
-								android:layout_width="wrap_content"
-								android:layout_height="wrap_content"
-								android:layout_marginTop="3dp"
-								android:fontFamily="sans-serif-condensed"
-								android:includeFontPadding="false"
-								android:letterSpacing="0.04"
-								android:shadowColor="#B33FE6FF"
-								android:shadowDx="0"
-								android:shadowDy="0"
-								android:shadowRadius="14"
-								android:text="@string/about_hero_title"
-								android:textColor="@color/vx_text"
-								android:textSize="27sp"
-								android:textStyle="bold" />
-
-							<TextView
-								android:layout_width="wrap_content"
-								android:layout_height="wrap_content"
-								android:layout_marginTop="2dp"
-								android:fontFamily="sans-serif-condensed"
-								android:includeFontPadding="false"
-								android:letterSpacing="0.14"
-								android:text="@string/about_hero_subtitle"
-								android:textColor="@color/vx_orange_hot"
-								android:textSize="11sp"
-								android:textStyle="bold" />
-						</LinearLayout>
-					</LinearLayout>
-
-					<View
-						android:layout_width="match_parent"
-						android:layout_height="1dp"
-						android:layout_marginTop="12dp"
-						android:layout_marginBottom="10dp"
-						android:background="@drawable/divider" />
-
-					<LinearLayout
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
-						android:orientation="horizontal">
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:background="@drawable/chip"
-							android:fontFamily="sans-serif-condensed"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.12"
-							android:paddingLeft="7dp"
-							android:paddingTop="4dp"
-							android:paddingRight="7dp"
-							android:paddingBottom="4dp"
-							android:text="@string/about_chip_protocol"
-							android:textColor="@color/vx_cyan"
-							android:textSize="8sp"
-							android:textStyle="bold" />
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:layout_marginStart="5dp"
-							android:background="@drawable/chip"
-							android:fontFamily="sans-serif-condensed"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.12"
-							android:paddingLeft="7dp"
-							android:paddingTop="4dp"
-							android:paddingRight="7dp"
-							android:paddingBottom="4dp"
-							android:text="@string/about_chip_renderer"
-							android:textColor="@color/vx_cyan"
-							android:textSize="8sp"
-							android:textStyle="bold" />
-
-					</LinearLayout>
-
-				</LinearLayout>
-
 				<!-- DEVELOPERS HEADER -->
 				<LinearLayout
 					android:layout_width="match_parent"
@@ -508,6 +390,43 @@
 					</LinearLayout>
 				</LinearLayout>
 
+				<!-- CREDITS HEADER -->
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="14dp"
+					android:layout_marginBottom="8dp"
+					android:gravity="center_vertical"
+					android:orientation="horizontal">
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.22"
+						android:text="@string/about_section_credits"
+						android:textColor="@color/vx_cyan"
+						android:textSize="9sp"
+						android:textStyle="bold" />
+
+					<View
+						android:layout_width="0dp"
+						android:layout_height="1dp"
+						android:layout_marginStart="10dp"
+						android:layout_marginEnd="10dp"
+						android:layout_weight="1"
+						android:background="@drawable/divider" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="monospace"
+						android:includeFontPadding="false"
+						android:text="@string/about_section_index_credits"
+						android:textColor="@color/vx_cyan"
+						android:textSize="9sp" />
+				</LinearLayout>
 				<!-- CREDITS + LEGAL -->
 				<LinearLayout
 					android:layout_width="match_parent"
