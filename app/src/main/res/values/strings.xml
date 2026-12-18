@@ -24,12 +24,6 @@
 	<string name="launcher_protocol" translatable="false">v96</string>
 	<string name="launcher_title" translatable="false">COUNTER-STRIKE: SOURCE</string>
 	<string name="launcher_subtitle" translatable="false">REBUILT FOR ANDROID</string>
-	<string name="launcher_intel_signin" translatable="false">SIGN-IN</string>
-	<string name="launcher_intel_signin_value" translatable="false">STEAM COMPANION</string>
-	<string name="launcher_intel_port" translatable="false">AUTH PORT</string>
-	<string name="launcher_intel_port_value" translatable="false">127.0.0.1:27099</string>
-	<string name="launcher_intel_engine" translatable="false">ENGINE</string>
-	<string name="launcher_intel_engine_value" translatable="false">v96</string>
 	<string name="launcher_config_title" translatable="false">LAUNCH CONFIG</string>
 	<string name="launcher_config_index" translatable="false">01</string>
 	<string name="launcher_config_cmdline" translatable="false">COMMAND LINE</string>

@@ -151,116 +151,6 @@
 					android:layout_marginTop="12dp"
 					android:background="@drawable/accent_line" />
 
-				<!-- FIELD INTEL -->
-				<LinearLayout
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:layout_marginTop="11dp"
-					android:background="@drawable/panel_soft"
-					android:orientation="vertical"
-					android:paddingLeft="13dp"
-					android:paddingTop="10dp"
-					android:paddingRight="13dp"
-					android:paddingBottom="10dp">
-
-
-					<LinearLayout
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:layout_marginTop="0dp"
-						android:gravity="center_vertical"
-						android:orientation="horizontal">
-
-						<TextView
-							android:layout_width="0dp"
-							android:layout_height="wrap_content"
-							android:layout_weight="1"
-							android:fontFamily="sans-serif"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.1"
-							android:text="@string/launcher_intel_signin"
-							android:textColor="@color/vx_muted_dim"
-							android:textSize="9sp" />
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:fontFamily="monospace"
-							android:includeFontPadding="false"
-							android:text="@string/launcher_intel_signin_value"
-							android:textColor="@color/vx_text"
-							android:textSize="10sp" />
-					</LinearLayout>
-
-					<View
-						android:layout_width="match_parent"
-						android:layout_height="1dp"
-						android:layout_marginTop="6dp"
-						android:layout_marginBottom="6dp"
-						android:background="@drawable/divider" />
-
-					<LinearLayout
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:gravity="center_vertical"
-						android:orientation="horizontal">
-
-						<TextView
-							android:layout_width="0dp"
-							android:layout_height="wrap_content"
-							android:layout_weight="1"
-							android:fontFamily="sans-serif"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.1"
-							android:text="@string/launcher_intel_port"
-							android:textColor="@color/vx_muted_dim"
-							android:textSize="9sp" />
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:fontFamily="monospace"
-							android:includeFontPadding="false"
-							android:text="@string/launcher_intel_port_value"
-							android:textColor="@color/vx_cyan"
-							android:textSize="10sp" />
-					</LinearLayout>
-
-					<View
-						android:layout_width="match_parent"
-						android:layout_height="1dp"
-						android:layout_marginTop="6dp"
-						android:layout_marginBottom="6dp"
-						android:background="@drawable/divider" />
-
-					<LinearLayout
-						android:layout_width="match_parent"
-						android:layout_height="wrap_content"
-						android:gravity="center_vertical"
-						android:orientation="horizontal">
-
-						<TextView
-							android:layout_width="0dp"
-							android:layout_height="wrap_content"
-							android:layout_weight="1"
-							android:fontFamily="sans-serif"
-							android:includeFontPadding="false"
-							android:letterSpacing="0.1"
-							android:text="@string/launcher_intel_engine"
-							android:textColor="@color/vx_muted_dim"
-							android:textSize="9sp" />
-
-						<TextView
-							android:layout_width="wrap_content"
-							android:layout_height="wrap_content"
-							android:fontFamily="monospace"
-							android:includeFontPadding="false"
-							android:text="@string/launcher_intel_engine_value"
-							android:textColor="@color/vx_text"
-							android:textSize="10sp" />
-					</LinearLayout>
-				</LinearLayout>
-
 				<!-- LAUNCH CONFIG CARD -->
 				<LinearLayout
 					android:layout_width="match_parent"
@@ -385,8 +275,8 @@
 							android:layout_width="wrap_content"
 							android:layout_height="40dp"
 							android:layout_marginStart="6dp"
-							android:background="@drawable/button_set"
-							android:drawableStart="@drawable/ic_folder_dark"
+							android:background="@drawable/button_ghost"
+							android:drawableStart="@drawable/ic_folder"
 							android:drawablePadding="5dp"
 							android:fontFamily="sans-serif-condensed"
 							android:gravity="center"
@@ -398,7 +288,7 @@
 							android:stateListAnimator="@null"
 							android:text="@string/launcher_config_set"
 							android:textAllCaps="false"
-							android:textColor="#080B12"
+							android:textColor="@color/vx_orange_hot"
 							android:textSize="10.5sp"
 							android:textStyle="bold" />
 					</LinearLayout>
