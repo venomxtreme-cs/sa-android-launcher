@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:background="@color/vx_bg">
+
+	<me.nillerusr.TacticalBackgroundView
+		android:layout_width="match_parent"
+		android:layout_height="match_parent" />
+
+	<LinearLayout
+		android:id="@+id/update_content"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="vertical"
+		android:paddingLeft="16dp"
+		android:paddingTop="10dp"
+		android:paddingRight="16dp"
+		android:paddingBottom="10dp">
+
+		<!-- ================= HEADER ================= -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="54dp"
+			android:background="@drawable/bg_header"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="12dp"
+			android:paddingRight="9dp">
+
+			<ImageView
+				android:layout_width="36dp"
+				android:layout_height="36dp"
+				android:contentDescription="@string/launcher_icon_description"
+				android:scaleType="fitCenter"
+				android:src="@drawable/ic_launcher" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="11dp"
+				android:layout_weight="1"
+				android:orientation="vertical">
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.18"
+					android:shadowColor="#993FE6FF"
+					android:shadowDx="0"
+					android:shadowDy="0"
+					android:shadowRadius="10"
+					android:text="@string/update_title"
+					android:textColor="@color/vx_text"
+					android:textSize="19sp"
+					android:textStyle="bold" />
+
+				<TextView
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="2dp"
+					android:fontFamily="sans-serif"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.2"
+					android:text="@string/update_tagline"
+					android:textColor="@color/vx_muted"
+					android:textSize="8sp" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:background="@drawable/chip"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingLeft="9dp"
+				android:paddingTop="5dp"
+				android:paddingRight="9dp"
+				android:paddingBottom="5dp">
+
+				<View
+					android:id="@+id/update_state_dot"
+					android:layout_width="6dp"
+					android:layout_height="6dp"
+					android:background="@drawable/status_dot_warn" />
+
+				<TextView
+					android:id="@+id/update_chip"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="6dp"
+					android:fontFamily="sans-serif-condensed"
+					android:includeFontPadding="false"
+					android:letterSpacing="0.14"
+					android:text="@string/launcher_protocol"
+					android:textColor="@color/vx_orange_hot"
+					android:textSize="9sp"
+					android:textStyle="bold" />
+			</LinearLayout>
+		</LinearLayout>
+
+		<!-- ================= BODY ================= -->
+		<ScrollView
+			android:id="@+id/update_scroll"
+			android:layout_width="match_parent"
+			android:layout_height="0dp"
+			android:layout_marginTop="12dp"
+			android:layout_weight="1"
+			android:fillViewport="true"
+			android:overScrollMode="never"
+			android:scrollbars="none">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:background="@drawable/panel"
+					android:orientation="vertical"
+					android:paddingLeft="15dp"
+					android:paddingTop="15dp"
+					android:paddingRight="15dp"
+					android:paddingBottom="15dp">
+
+					<TextView
+						android:id="@+id/update_state_title"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif-condensed"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.06"
+						android:shadowColor="#803FE6FF"
+						android:shadowDx="0"
+						android:shadowDy="0"
+						android:shadowRadius="8"
+						android:text="@string/update_checking"
+						android:textColor="@color/vx_text"
+						android:textSize="20sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:id="@+id/update_state_detail"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="7dp"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:lineSpacingExtra="2dp"
+						android:text="@string/update_checking_detail"
+						android:textColor="@color/vx_muted"
+						android:textSize="10.5sp" />
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="1dp"
+						android:layout_marginTop="13dp"
+						android:layout_marginBottom="12dp"
+						android:background="@drawable/divider" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.16"
+						android:text="@string/update_version_label"
+						android:textColor="@color/vx_muted"
+						android:textSize="9sp"
+						android:textStyle="bold" />
+
+					<TextView
+						android:id="@+id/update_versions"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="5dp"
+						android:fontFamily="monospace"
+						android:includeFontPadding="false"
+						android:lineSpacingExtra="3dp"
+						android:textColor="@color/vx_cyan"
+						android:textSize="10.5sp" />
+
+					<TextView
+						android:id="@+id/update_notes"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="12dp"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:lineSpacingExtra="3dp"
+						android:textColor="@color/vx_muted"
+						android:textSize="10sp"
+						android:visibility="gone" />
+
+					<ProgressBar
+						android:id="@+id/update_progress"
+						style="?android:attr/progressBarStyleHorizontal"
+						android:layout_width="match_parent"
+						android:layout_height="6dp"
+						android:layout_marginTop="15dp"
+						android:max="100"
+						android:progress="0"
+						android:progressBackgroundTint="#26FFFFFF"
+						android:progressTint="@color/vx_cyan"
+						android:visibility="gone" />
+
+					<TextView
+						android:id="@+id/update_progress_label"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="7dp"
+						android:fontFamily="monospace"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.06"
+						android:textColor="@color/vx_muted"
+						android:textSize="9sp"
+						android:visibility="gone" />
+				</LinearLayout>
+			</LinearLayout>
+		</ScrollView>
+
+		<!-- ================= ACTIONS ================= -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:background="@drawable/bg_footer"
+			android:gravity="end|center_vertical"
+			android:orientation="horizontal"
+			android:paddingLeft="12dp"
+			android:paddingTop="10dp"
+			android:paddingRight="10dp"
+			android:paddingBottom="10dp">
+
+			<Button
+				android:id="@+id/update_button_secondary"
+				android:layout_width="wrap_content"
+				android:layout_height="42dp"
+				android:background="@drawable/button_ghost"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.12"
+				android:minWidth="96dp"
+				android:minHeight="0dp"
+				android:paddingLeft="16dp"
+				android:paddingRight="16dp"
+				android:stateListAnimator="@null"
+				android:text="@string/update_exit"
+				android:textAllCaps="false"
+				android:textColor="@color/vx_text"
+				android:textSize="11sp"
+				android:textStyle="bold" />
+
+			<Button
+				android:id="@+id/update_button_primary"
+				android:layout_width="wrap_content"
+				android:layout_height="42dp"
+				android:layout_marginStart="8dp"
+				android:background="@drawable/button_primary"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.12"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:paddingLeft="18dp"
+				android:paddingRight="18dp"
+				android:stateListAnimator="@null"
+				android:text="@string/update_retry"
+				android:textAllCaps="false"
+				android:textColor="#080B12"
+				android:textSize="12sp"
+				android:textStyle="bold" />
+		</LinearLayout>
+	</LinearLayout>
+</FrameLayout>

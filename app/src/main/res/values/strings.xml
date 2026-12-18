@@ -45,6 +45,45 @@
 	<string name="launcher_deploy" translatable="false">DEPLOY</string>
 	<string name="launcher_config_hint" translatable="false">Settings save automatically.</string>
 
+	<!-- VX system update gate -->
+	<string name="update_title" translatable="false">SYSTEM UPDATE</string>
+	<string name="update_tagline" translatable="false">SIGNED RELEASE CHANNEL</string>
+	<string name="update_checking" translatable="false">CHECKING FOR UPDATES</string>
+	<string name="update_checking_detail" translatable="false">Verifying this install against the live release channel.</string>
+	<string name="update_contacting" translatable="false">CONTACTING RELEASE CHANNEL...</string>
+	<string name="update_required" translatable="false">UPDATE REQUIRED</string>
+	<string name="update_required_detail" translatable="false">This build is older than the release published by the administrator. Update to continue.</string>
+	<string name="update_available" translatable="false">UPDATE AVAILABLE</string>
+	<string name="update_available_detail" translatable="false">A newer release is available on the channel.</string>
+	<string name="update_offline" translatable="false">CONNECTION REQUIRED</string>
+	<string name="update_offline_detail" translatable="false">Turn on Wi-Fi or mobile data. VX Client stays locked until it can verify this build with the update server.</string>
+	<string name="update_version_label" translatable="false">VERSION</string>
+	<string name="update_download" translatable="false">DOWNLOAD &amp; INSTALL</string>
+	<string name="update_allow_installs" translatable="false">ALLOW INSTALLS</string>
+	<string name="update_retry" translatable="false">RETRY</string>
+	<string name="update_exit" translatable="false">EXIT</string>
+	<string name="update_later" translatable="false">LATER</string>
+	<string name="update_cancel" translatable="false">CANCEL</string>
+	<string name="update_downloading" translatable="false">DOWNLOADING UPDATE</string>
+	<string name="update_downloading_detail" translatable="false">Pulling VX Client %1$s. The APK is verified against the published SHA-256 before the installer opens.</string>
+	<string name="update_waiting_for_bytes" translatable="false">waiting for server...</string>
+	<string name="update_installing" translatable="false">INSTALLING UPDATE</string>
+	<string name="update_installing_detail" translatable="false">Confirm the system prompt to replace VX Client. The app restarts on the new build.</string>
+	<string name="update_waiting_for_installer" translatable="false">WAITING FOR SYSTEM INSTALLER...</string>
+	<string name="update_failed" translatable="false">UPDATE FAILED</string>
+	<string name="update_failed_detail" translatable="false">The update could not be completed.</string>
+	<string name="update_download_failed" translatable="false">Download failed: %1$s</string>
+	<string name="update_install_failed" translatable="false">Installer refused the package: %1$s</string>
+	<string name="update_open_release" translatable="false">OPEN RELEASE</string>
+	<string name="update_channel_name" translatable="false">PUBLIC RELEASE</string>
+	<string name="update_config_row" translatable="false">System update</string>
+	<string name="update_row_checking" translatable="false">CHECKING</string>
+	<string name="update_row_latest" translatable="false">LATEST</string>
+	<string name="update_row_offline" translatable="false">OFFLINE</string>
+	<string name="update_row_unverified" translatable="false">UNVERIFIED</string>
+	<string name="update_row_installing" translatable="false">INSTALLING</string>
+	<string name="update_row_failed" translatable="false">FAILED</string>
+
 	<!-- VX About dialog -->
 	<string name="app_name" translatable="false">CS:S Android</string>
 	<string name="about_header_title" translatable="false">ABOUT</string>

@@ -7,6 +7,7 @@
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 	<uses-permission android:name="android.permission.RECORD_AUDIO" />
+	<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
 	<uses-feature
 		android:name="android.hardware.screen.landscape"
@@ -63,6 +64,14 @@
 			android:name="me.nillerusr.UpdateService"
 			android:exported="true"
 			android:stopWithTask="false" />
+
+		<receiver
+			android:name="me.nillerusr.UpdateInstallReceiver"
+			android:exported="false">
+			<intent-filter>
+				<action android:name="me.nillerusr.UPDATE_INSTALL_STATUS" />
+			</intent-filter>
+		</receiver>
 
 		<meta-data
 			android:name="android.max_aspect"

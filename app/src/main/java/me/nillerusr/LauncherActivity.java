@@ -64,6 +64,7 @@ public class LauncherActivity extends Activity
 
 	static EditText cmdArgs = null, GamePath = null;
 	public SharedPreferences mPref;
+	private UpdateGate updateGate;
 
 	private TextView statusText;
 	private TextView statusDetail;
@@ -193,14 +194,22 @@ public class LauncherActivity extends Activity
 		// /sdcard/srceng/custom_steamid.txt holds, then gets out of the way.
 		writeNoSteamDefaults( GamePath.getText().toString() );
 
-		boolean isCommitEmpty = getResources().getString( R.string.current_commit ).isEmpty();
-		boolean isURLEmpty = getResources().getString( R.string.update_url ).isEmpty();
+		// Release gate.  The launcher stays locked until the install is verified
+		// against the public release channel: no Wi-Fi / mobile data or a build
+		// older than the published one keeps the game out of reach.
+		View updateRow = findViewById( R.id.row_update );
+		TextView updateStatus = findViewById( R.id.update_status );
 
-		if( !isCommitEmpty && !isURLEmpty )
-		{
-			UpdateSystem upd = new UpdateSystem( this );
-			upd.execute();
-		}
+		updateGate = new UpdateGate( this );
+		if( updateRow != null )
+			updateRow.setOnClickListener( v -> updateGate.recheck() );
+		if( updateStatus != null )
+			updateGate.setRowListener( ( label, color ) ->
+			{
+				updateStatus.setText( label );
+				updateStatus.setTextColor( color );
+			} );
+		updateGate.start( null );
 	}
 
 	//----------------------------------------------------------------------------------------
@@ -402,6 +411,8 @@ public class LauncherActivity extends Activity
 	{
 		super.onResume();
 		updateLaunchStatus();
+		if( updateGate != null )
+			updateGate.onActivityResume();
 	}
 
 	@Override
@@ -409,6 +420,8 @@ public class LauncherActivity extends Activity
 	{
 		if( statusPulse != null )
 			statusPulse.cancel();
+		if( updateGate != null )
+			updateGate.dismiss();
 		super.onDestroy();
 	}
 
@@ -712,6 +725,12 @@ public class LauncherActivity extends Activity
 
 	public void startSource( View view )
 	{
+		if( updateGate != null && !updateGate.isAllowed() )
+		{
+			updateGate.recheck();
+			return;
+		}
+
 		String argv = SharedUtil.prepareArgv( cmdArgs.getText().toString() );
 		SharedPreferences.Editor editor = mPref.edit();
 		editor.putString( "argv", argv );
