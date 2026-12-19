@@ -4,7 +4,7 @@
 	<string name="current_commit" translatable="false"></string>
 	<string name="update_url" translatable="false"></string>
 	<!-- Public release channel published by the VX Client build workflow. -->
-	<string name="update_manifest_url" translatable="false">https://github.com/venomxtreme-cs/vx-client-build/releases/download/launcher-channel/launcher.json</string>
+	<string name="update_manifest_url" translatable="false">https://github.com/venomxtreme-cs/css-advanced/releases/download/latest/launcher.json</string>
 	<string name="cstrike_download_url" translatable="false">https://cloud.tyabus.co.uk/s/3q4jsDPR6bAwgmf</string>
 
 	<string name="default_commandline_arguments" translatable="false">-gameuiproportionality</string>
