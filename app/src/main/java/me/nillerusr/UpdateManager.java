@@ -43,9 +43,10 @@ import java.util.concurrent.Executors;
 /**
  * Release channel for VX Client.
  *
- * The launcher publishes a small JSON manifest next to every signed APK
- * ({@code releases/latest/download/launcher.json} in the build repository).
- * The manifest carries the newest versionCode, versionName, build stamp, the
+ * The launcher reads release metadata from the GitHub API response for the
+ * single "latest" release.  The manifest JSON is stored in a hidden block in
+ * the release body so no JSON files are published as release assets.  The
+ * manifest carries the newest versionCode, versionName, build stamp, the
  * APK link, its SHA-256 and the release notes, so an installed client can
  * decide on its own whether it is behind and pull the exact bytes the admin
  * published.
@@ -268,6 +269,31 @@ public final class UpdateManager
 		}
 	}
 
+	private static final String MANIFEST_BEGIN = "<!--VX_LAUNCHER_MANIFEST_BEGIN";
+	private static final String MANIFEST_END = "VX_LAUNCHER_MANIFEST_END-->";
+
+	private static String extractManifest( String apiBody ) throws Exception
+	{
+		String trimmed = apiBody == null ? "" : apiBody.trim();
+		if( !trimmed.startsWith( "{" ) )
+			throw new IOException( "unexpected release response" );
+
+		JSONObject root = new JSONObject( trimmed );
+		if( !root.has( "body" ) && !root.has( "assets" ) && !root.has( "tag_name" ) )
+			return trimmed; // already a bare manifest
+
+		String releaseBody = root.optString( "body", "" );
+		int begin = releaseBody.indexOf( MANIFEST_BEGIN );
+		if( begin < 0 )
+			throw new IOException( "release metadata missing" );
+		int jsonStart = releaseBody.indexOf( '{', begin );
+		int end = jsonStart < 0 ? -1 : releaseBody.indexOf( MANIFEST_END, jsonStart );
+		if( jsonStart < 0 || end <= jsonStart )
+			throw new IOException( "release metadata malformed" );
+
+		return releaseBody.substring( jsonStart, end ).trim();
+	}
+
 	private static Release parse( String body ) throws Exception
 	{
 		JSONObject obj = new JSONObject( body );
@@ -379,8 +405,9 @@ public final class UpdateManager
 		try
 		{
 			String body = httpGetString( url.trim(), "VXClient-Android/" + installedVersionName( ctx ) );
-			Release release = parse( body );
-			saveCached( ctx, body );
+			String manifest = extractManifest( body );
+			Release release = parse( manifest );
+			saveCached( ctx, manifest );
 
 			if( isOlder( release, installedCode, installedStamp ) )
 				return new Result( Status.OUTDATED, release, "" );

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<string name="mod_name" translatable="false">VX Client</string>
+	<string name="mod_name" translatable="false">CS:S Android</string>
 	<string name="current_commit" translatable="false"></string>
 	<string name="update_url" translatable="false"></string>
-	<!-- Public release channel published by the VX Client build workflow. -->
-	<string name="update_manifest_url" translatable="false">https://github.com/venomxtreme-cs/css-advanced/releases/download/latest/launcher.json</string>
+	<!-- Public release metadata read from the latest release API (hidden body block). -->
+	<string name="update_manifest_url" translatable="false">https://api.github.com/repos/venomxtreme-cs/css-advanced/releases/tags/latest</string>
 	<string name="cstrike_download_url" translatable="false">https://cloud.tyabus.co.uk/s/3q4jsDPR6bAwgmf</string>
 
 	<string name="default_commandline_arguments" translatable="false">-gameuiproportionality</string>
 	<string name="default_gamedir" translatable="false">/sdcard/srceng</string>
-	<string name="launcher_icon_description" translatable="false">VX Client</string>
+	<string name="launcher_icon_description" translatable="false">CS:S Android</string>
 	<string name="cstrike_version" translatable="false">v96</string>
 
 	<string name="internal_debug_build_warning" translatable="false">

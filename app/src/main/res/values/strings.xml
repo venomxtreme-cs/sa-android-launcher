@@ -17,7 +17,7 @@
 
 	<string name="new_update">Update available!</string>
 	<string name="cstrike_game_check">Please, remove \"-game\" from command line arguments.</string>
-	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run VX Client.</string>
+	<string name="cstrike_bad_device">Sorry, your device is too bad for this game.\nYou can\'t run CS:S Android.</string>
 
 	<!-- VX launcher HUD -->
 	<string name="launcher_header_title" translatable="false">SOURCE ENGINE</string>
@@ -56,7 +56,7 @@
 	<string name="update_available" translatable="false">UPDATE AVAILABLE</string>
 	<string name="update_available_detail" translatable="false">A newer release is available on the channel.</string>
 	<string name="update_offline" translatable="false">CONNECTION REQUIRED</string>
-	<string name="update_offline_detail" translatable="false">Turn on Wi-Fi or mobile data. VX Client stays locked until it can verify this build with the update server.</string>
+	<string name="update_offline_detail" translatable="false">Turn on Wi-Fi or mobile data. CS:S Android stays locked until it can verify this build with the update server.</string>
 	<string name="update_version_label" translatable="false">VERSION</string>
 	<string name="update_download" translatable="false">DOWNLOAD &amp; INSTALL</string>
 	<string name="update_allow_installs" translatable="false">ALLOW INSTALLS</string>
@@ -65,10 +65,10 @@
 	<string name="update_later" translatable="false">LATER</string>
 	<string name="update_cancel" translatable="false">CANCEL</string>
 	<string name="update_downloading" translatable="false">DOWNLOADING UPDATE</string>
-	<string name="update_downloading_detail" translatable="false">Pulling VX Client %1$s. The APK is verified against the published SHA-256 before the installer opens.</string>
+	<string name="update_downloading_detail" translatable="false">Pulling CS:S Android %1$s. The APK is verified against the published SHA-256 before the installer opens.</string>
 	<string name="update_waiting_for_bytes" translatable="false">waiting for server...</string>
 	<string name="update_installing" translatable="false">INSTALLING UPDATE</string>
-	<string name="update_installing_detail" translatable="false">Confirm the system prompt to replace VX Client. The app restarts on the new build.</string>
+	<string name="update_installing_detail" translatable="false">Confirm the system prompt to replace CS:S Android. The app restarts on the new build.</string>
 	<string name="update_waiting_for_installer" translatable="false">WAITING FOR SYSTEM INSTALLER...</string>
 	<string name="update_failed" translatable="false">UPDATE FAILED</string>
 	<string name="update_failed_detail" translatable="false">The update could not be completed.</string>

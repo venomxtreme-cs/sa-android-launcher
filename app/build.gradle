@@ -25,7 +25,7 @@ android {
 	// Build identity is fixed per build: the release channel manifest carries
 	// the same three values, so the gate compares like for like.
 	project.ext.vxVersionCode = getBuildNum()
-	project.ext.vxVersionName = "1.10"
+	project.ext.vxVersionName = "1.09"
 	project.ext.vxBuildStamp = (System.currentTimeMillis() / 1000L) as long
 
 	defaultConfig {
