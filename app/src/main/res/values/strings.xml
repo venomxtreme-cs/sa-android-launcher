@@ -92,9 +92,9 @@
 	<string name="update_channel_offline" translatable="false">OFFLINE · CACHED MANIFEST</string>
 	<string name="update_channel_offline_none" translatable="false">UNREACHABLE</string>
 	<string name="update_channel_name_value" translatable="false">PUBLIC RELEASE</string>
-	<string name="update_whats_new" translatable="false">WHAT\'S NEW</string>
+	<string name="update_whats_new" translatable="false">FEATURES &amp; SUPPORT</string>
 	<string name="update_whats_new_build" translatable="false">BUILD %1$d</string>
-	<string name="update_whats_new_default" translatable="false">Stability, security and performance improvements for this release.</string>
+	<string name="update_whats_new_default" translatable="false">Counter-Strike: Source on Android with offline listen server, online no-Steam servers, Steam Auth tickets and live Steam profile support.</string>
 	<string name="update_release_info" translatable="false">RELEASE INFO</string>
 	<string name="update_info_package" translatable="false">PACKAGE</string>
 	<string name="update_info_size" translatable="false">SIZE</string>
@@ -108,9 +108,9 @@
 	<!-- VX About dialog -->
 	<string name="app_name" translatable="false">CS:S Android</string>
 	<string name="about_header_title" translatable="false">ABOUT</string>
-	<string name="about_header_tagline" translatable="false">DEVELOPERS  ·  CREDITS</string>
+	<string name="about_header_tagline" translatable="false">DEVELOPERS  &#183;  APP INFO</string>
 	<string name="about_section_developers" translatable="false">DEVELOPERS</string>
-	<string name="about_section_credits" translatable="false">CREDITS</string>
+	<string name="about_section_credits" translatable="false">APP INFO</string>
 	<string name="about_section_index_credits" translatable="false">02</string>
 	<string name="about_section_index" translatable="false">01</string>
 	<string name="about_dev_vx_name" translatable="false">VXCS</string>
@@ -121,9 +121,9 @@
 	<string name="about_dev_moha_avatar_desc" translatable="false">PowerSiderS CS YouTube avatar</string>
 	<string name="about_youtube" translatable="false">YOUTUBE</string>
 	<string name="about_tap_channel" translatable="false">TAP TO OPEN CHANNEL</string>
-	<string name="about_credits_title" translatable="false">SOURCE ENGINE ANDROID PORT</string>
-	<string name="about_credits_names" translatable="false">nillerusr  ·  jusic</string>
-	<string name="about_credits_note" translatable="false">Base Source Engine Android port.</string>
+	<string name="about_credits_title" translatable="false">CS:S ANDROID + STEAM AUTH</string>
+	<string name="about_credits_names" translatable="false">COUNTER-STRIKE: SOURCE ON ANDROID</string>
+	<string name="about_credits_note" translatable="false">Offline listen server with bots, online no-Steam servers, Steam Auth tickets and live Steam profile support.</string>
 	<string name="about_legal_title" translatable="false">LEGAL</string>
 	<string name="about_legal_commercial" translatable="false">Not for commercial purposes.</string>
 	<string name="about_legal_valve" translatable="false">Copyright (c) Valve Corporation. All rights reserved.</string>
@@ -134,17 +134,8 @@
 	<string name="about_no_browser" translatable="false">No app found to open YouTube.</string>
 
 	<!-- New About dialog stuff -->
-	<string name="about_links" translatable="false">
-		• Welcome To Counter-Strike Source\n
-	</string>
-	<string name="about_authors">
-		<b>Source Engine Android port made by:</b>\n
-		• nillerusr\n
-		• jusic\n
-		<b>Protocol PC Support made by:</b>\n
-		• <a href="https://www.youtube.com/@vxmohamedytofficials">VX MOHAMED (aka VXCS)</a>\n
-		• <a href="https://www.youtube.com/@moha_kun">PowerSiderS.X DARK (KiLiDARK)</a>\n
-	</string>
+	<string name="about_links" translatable="false">Welcome To Counter-Strike: Source on Android\n</string>
+	<string name="about_authors" translatable="false"><b>CS:S Android + Steam Auth</b>\n&#8226; Counter-Strike: Source on Android\n&#8226; Offline listen server with bots\n&#8226; Online no-Steam servers\n&#8226; Steam Auth companion support\n</string>
 	<string name="about_copyright">
 		<b><u>Not for commercial purposes.</u></b>\n
 		<i>Copyright(c) Valve Corporation. All rights reserved</i>
