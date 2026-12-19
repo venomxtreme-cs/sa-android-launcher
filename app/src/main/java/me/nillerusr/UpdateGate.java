@@ -615,10 +615,10 @@ public final class UpdateGate implements UpdateManager.Callback
 		return activity.getString( R.string.update_channel_name );
 	}
 
-	private void notifyRow( String label, int color )
+	private void notifyRow( String label, int colorRes )
 	{
 		if( rowListener != null )
-			rowListener.onUpdateRow( label, color );
+			rowListener.onUpdateRow( label, activity.getColor( colorRes ) );
 	}
 
 	private static String formatBytes( long bytes )
