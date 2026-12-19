@@ -2,12 +2,14 @@ package me.nillerusr;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -40,7 +42,11 @@ public final class UpdateGate implements UpdateManager.Callback
 	private final Activity activity;
 
 	private Dialog dialog;
-	private TextView chip, title, detail, versions, notes, progressLabel;
+	private View stateDot, notesCard, infoCard, progressBlock;
+	private ImageView stateIcon;
+	private TextView chip, title, detail, notes, notesCount, progressLabel, progressPercent;
+	private TextView installed, latest, latestLabel, channelLine;
+	private TextView infoPackage, infoSize, infoPublished, infoChecksum;
 	private ProgressBar progress;
 	private Button primary, secondary;
 
@@ -99,11 +105,25 @@ public final class UpdateGate implements UpdateManager.Callback
 		}
 
 		chip = dialog.findViewById( R.id.update_chip );
+		stateDot = dialog.findViewById( R.id.update_state_dot );
+		stateIcon = dialog.findViewById( R.id.update_state_icon );
 		title = dialog.findViewById( R.id.update_state_title );
 		detail = dialog.findViewById( R.id.update_state_detail );
-		versions = dialog.findViewById( R.id.update_versions );
+		installed = dialog.findViewById( R.id.update_installed );
+		latest = dialog.findViewById( R.id.update_latest );
+		latestLabel = dialog.findViewById( R.id.update_latest_label );
+		channelLine = dialog.findViewById( R.id.update_channel_line );
+		notesCard = dialog.findViewById( R.id.update_notes_card );
+		notesCount = dialog.findViewById( R.id.update_notes_count );
 		notes = dialog.findViewById( R.id.update_notes );
+		infoCard = dialog.findViewById( R.id.update_info_card );
+		infoPackage = dialog.findViewById( R.id.update_info_package );
+		infoSize = dialog.findViewById( R.id.update_info_size );
+		infoPublished = dialog.findViewById( R.id.update_info_published );
+		infoChecksum = dialog.findViewById( R.id.update_info_checksum );
+		progressBlock = dialog.findViewById( R.id.update_progress_block );
 		progressLabel = dialog.findViewById( R.id.update_progress_label );
+		progressPercent = dialog.findViewById( R.id.update_progress_percent );
 		progress = dialog.findViewById( R.id.update_progress );
 		primary = dialog.findViewById( R.id.update_button_primary );
 		secondary = dialog.findViewById( R.id.update_button_secondary );
@@ -143,18 +163,22 @@ public final class UpdateGate implements UpdateManager.Callback
 	{
 		ui = Ui.CHECKING;
 		setChip( "v" + UpdateManager.installedVersionName( activity ), R.color.vx_orange_hot );
+		setHero( R.drawable.ic_update_sync, R.color.vx_cyan );
 
 		title.setText( R.string.update_checking );
 		title.setTextColor( activity.getColor( R.color.vx_text ) );
 		detail.setText( R.string.update_checking_detail );
 
-		versions.setText( "INSTALLED  " + installedLine() + "\nCHANNEL    " + channelName() );
-		notes.setVisibility( View.GONE );
+		setVersions( installedLine(),
+				activity.getString( R.string.update_channel_label ),
+				activity.getString( R.string.update_channel_name_value ) );
+		if( channelLine != null )
+			channelLine.setText( R.string.update_channel_checking );
 
-		progress.setVisibility( View.VISIBLE );
-		progress.setIndeterminate( true );
-		progressLabel.setVisibility( View.VISIBLE );
-		progressLabel.setText( R.string.update_contacting );
+		hideReleaseExtras();
+		setProgress( true, true );
+		if( progressLabel != null )
+			progressLabel.setText( R.string.update_contacting );
 
 		primary.setVisibility( View.GONE );
 		secondary.setVisibility( View.VISIBLE );
@@ -211,20 +235,32 @@ public final class UpdateGate implements UpdateManager.Callback
 	{
 		ui = Ui.OFFLINE;
 		setChip( "OFFLINE", R.color.vx_red );
+		setHero( R.drawable.ic_update_wifi_off, R.color.vx_red );
 
 		title.setText( R.string.update_offline );
 		title.setTextColor( activity.getColor( R.color.vx_red ) );
 		detail.setText( R.string.update_offline_detail );
 
-		StringBuilder sb = new StringBuilder();
-		sb.append( "INSTALLED  " ).append( installedLine() );
 		if( result.release != null )
-			sb.append( "\nLATEST     " ).append( releaseLine( result.release ) );
-		versions.setText( sb.toString() );
+		{
+			setVersions( installedLine(),
+					activity.getString( R.string.update_latest_label ),
+					releaseLine( result.release ) );
+			if( channelLine != null )
+				channelLine.setText( R.string.update_channel_offline );
+			showReleaseExtras( result.release );
+		}
+		else
+		{
+			setVersions( installedLine(),
+					activity.getString( R.string.update_channel_label ),
+					activity.getString( R.string.update_channel_offline_none ) );
+			if( channelLine != null )
+				channelLine.setText( R.string.update_channel_offline_none );
+			hideReleaseExtras();
+		}
 
-		notes.setVisibility( View.GONE );
-		progress.setVisibility( View.GONE );
-		progressLabel.setVisibility( View.GONE );
+		setProgress( false, false );
 
 		primary.setVisibility( View.VISIBLE );
 		primary.setEnabled( true );
@@ -251,6 +287,7 @@ public final class UpdateGate implements UpdateManager.Callback
 
 		boolean canInstall = UpdateManager.canInstallPackages( activity );
 		setChip( "v" + release.label(), R.color.vx_orange_hot );
+		setHero( R.drawable.ic_update_download, R.color.vx_orange_hot );
 
 		boolean mandatory = release.mandatory;
 		title.setText( mandatory ? R.string.update_required : R.string.update_available );
@@ -261,24 +298,14 @@ public final class UpdateGate implements UpdateManager.Callback
 		else
 			detail.setText( mandatory ? R.string.update_required_detail : R.string.update_available_detail );
 
-		versions.setText( "INSTALLED  " + installedLine() + "\nLATEST     " + releaseLine( release ) );
+		setVersions( installedLine(),
+				activity.getString( R.string.update_latest_label ),
+				releaseLine( release ) );
+		if( channelLine != null )
+			channelLine.setText( R.string.update_channel_live );
+		showReleaseExtras( release );
 
-		StringBuilder noteText = new StringBuilder();
-		for( String line : release.notes )
-			noteText.append( noteText.length() > 0 ? "\n" : "" ).append( "\u2022  " ).append( line );
-
-		if( noteText.length() > 0 )
-		{
-			notes.setText( noteText.toString() );
-			notes.setVisibility( View.VISIBLE );
-		}
-		else
-		{
-			notes.setVisibility( View.GONE );
-		}
-
-		progress.setVisibility( View.GONE );
-		progressLabel.setVisibility( View.GONE );
+		setProgress( false, false );
 
 		primary.setVisibility( View.VISIBLE );
 		primary.setEnabled( true );
@@ -297,16 +324,17 @@ public final class UpdateGate implements UpdateManager.Callback
 		ui = Ui.DOWNLOADING;
 		UpdateManager.Release release = pending;
 
+		setHero( R.drawable.ic_update_download, R.color.vx_cyan );
 		title.setText( R.string.update_downloading );
 		title.setTextColor( activity.getColor( R.color.vx_text ) );
 		detail.setText( activity.getString( R.string.update_downloading_detail,
 				release != null ? release.label() : "" ) );
 
-		progress.setVisibility( View.VISIBLE );
-		progress.setIndeterminate( false );
+		setProgress( true, false );
 		progress.setProgress( 0 );
-		progressLabel.setVisibility( View.VISIBLE );
-		progressLabel.setText( "0%  \u00b7  " + activity.getString( R.string.update_waiting_for_bytes ) );
+		if( progressPercent != null )
+			progressPercent.setText( "0%" );
+		progressLabel.setText( R.string.update_waiting_for_bytes );
 
 		primary.setVisibility( View.VISIBLE );
 		primary.setEnabled( true );
@@ -318,13 +346,12 @@ public final class UpdateGate implements UpdateManager.Callback
 	{
 		ui = Ui.INSTALLING;
 
+		setHero( R.drawable.ic_update_check, R.color.vx_cyan );
 		title.setText( R.string.update_installing );
 		title.setTextColor( activity.getColor( R.color.vx_cyan ) );
 		detail.setText( R.string.update_installing_detail );
 
-		progress.setVisibility( View.VISIBLE );
-		progress.setIndeterminate( true );
-		progressLabel.setVisibility( View.VISIBLE );
+		setProgress( true, true );
 		progressLabel.setText( R.string.update_waiting_for_installer );
 
 		primary.setVisibility( View.GONE );
@@ -337,6 +364,7 @@ public final class UpdateGate implements UpdateManager.Callback
 	{
 		ui = Ui.FAILED;
 		setChip( "ERROR", R.color.vx_red );
+		setHero( R.drawable.ic_update_error, R.color.vx_red );
 
 		title.setText( R.string.update_failed );
 		title.setTextColor( activity.getColor( R.color.vx_red ) );
@@ -344,8 +372,11 @@ public final class UpdateGate implements UpdateManager.Callback
 				? activity.getString( R.string.update_failed_detail )
 				: message );
 
-		progress.setVisibility( View.GONE );
-		progressLabel.setVisibility( View.GONE );
+		setProgress( false, false );
+		if( pending != null )
+			showReleaseExtras( pending );
+		else
+			hideReleaseExtras();
 
 		primary.setVisibility( View.VISIBLE );
 		primary.setEnabled( true );
@@ -448,9 +479,11 @@ public final class UpdateGate implements UpdateManager.Callback
 						return;
 
 					progress.setProgress( percent );
+					if( progressPercent != null )
+						progressPercent.setText( percent + "%" );
 					String size = formatBytes( done ) +
 							( total > 0 ? " / " + formatBytes( total ) : "" );
-					progressLabel.setText( percent + "%  \u00b7  " + size );
+					progressLabel.setText( size + "  \u00b7  downloading" );
 					notifyRow( percent + "%", R.color.vx_cyan );
 				},
 				() -> cancelled,
@@ -590,10 +623,117 @@ public final class UpdateGate implements UpdateManager.Callback
 
 	private void setChip( String text, int colorRes )
 	{
-		if( chip == null )
+		int color = activity.getColor( colorRes );
+		if( chip != null )
+		{
+			chip.setText( text );
+			chip.setTextColor( color );
+		}
+		if( stateDot != null )
+			stateDot.setBackgroundTintList( ColorStateList.valueOf( color ) );
+	}
+
+	private void setHero( int iconRes, int colorRes )
+	{
+		if( stateIcon == null )
 			return;
-		chip.setText( text );
-		chip.setTextColor( activity.getColor( colorRes ) );
+		stateIcon.setImageResource( iconRes );
+		stateIcon.setColorFilter( activity.getColor( colorRes ) );
+	}
+
+	private void setVersions( String installedValue, String latestLabelText, String latestValue )
+	{
+		if( installed != null )
+			installed.setText( installedValue );
+		if( latestLabel != null )
+			latestLabel.setText( latestLabelText );
+		if( latest != null )
+			latest.setText( latestValue );
+	}
+
+	private void setProgress( boolean visible, boolean indeterminate )
+	{
+		if( progressBlock != null )
+			progressBlock.setVisibility( visible ? View.VISIBLE : View.GONE );
+		if( !visible || progress == null )
+			return;
+
+		progress.setVisibility( View.VISIBLE );
+		progress.setIndeterminate( indeterminate );
+		if( progressPercent != null )
+			progressPercent.setVisibility( indeterminate ? View.GONE : View.VISIBLE );
+		if( progressLabel != null )
+			progressLabel.setVisibility( View.VISIBLE );
+	}
+
+	private void showReleaseExtras( UpdateManager.Release release )
+	{
+		if( release == null )
+		{
+			hideReleaseExtras();
+			return;
+		}
+
+		if( notesCard != null )
+			notesCard.setVisibility( View.VISIBLE );
+		if( notesCount != null )
+			notesCount.setText( activity.getString( R.string.update_whats_new_build, release.versionCode ) );
+
+		StringBuilder noteText = new StringBuilder();
+		for( String line : release.notes )
+		{
+			if( line == null || line.trim().isEmpty() )
+				continue;
+			if( noteText.length() > 0 )
+				noteText.append( '\n' );
+			noteText.append( "\u2022  " ).append( line.trim() );
+		}
+		if( notes != null )
+		{
+			if( noteText.length() > 0 )
+				notes.setText( noteText.toString() );
+			else
+				notes.setText( R.string.update_whats_new_default );
+		}
+
+		if( infoCard != null )
+			infoCard.setVisibility( View.VISIBLE );
+		if( infoPackage != null )
+			infoPackage.setText( activity.getPackageName() );
+		if( infoSize != null )
+			infoSize.setText( release.sizeBytes > 0 ? formatBytes( release.sizeBytes ) : "-" );
+		if( infoPublished != null )
+			infoPublished.setText( formatPublished( release.published ) );
+		if( infoChecksum != null )
+			infoChecksum.setText( shortSha( release.sha256 ) );
+	}
+
+	private void hideReleaseExtras()
+	{
+		if( notesCard != null )
+			notesCard.setVisibility( View.GONE );
+		if( infoCard != null )
+			infoCard.setVisibility( View.GONE );
+	}
+
+	private static String formatPublished( String raw )
+	{
+		if( raw == null || raw.trim().isEmpty() )
+			return "-";
+		String s = raw.trim();
+		if( s.length() >= 16 && s.charAt( 10 ) == 'T' )
+			return s.substring( 0, 10 ) + " " + s.substring( 11, 16 ) + " UTC";
+		return s;
+	}
+
+	private static String shortSha( String sha )
+	{
+		if( sha == null || sha.trim().isEmpty() )
+			return "-";
+		String s = sha.trim();
+		if( s.length() <= 18 )
+			return s;
+		return s.substring( 0, 12 ) + "..." + s.substring( s.length() - 4 );
 	}
 
 	private String installedLine()
@@ -608,11 +748,6 @@ public final class UpdateGate implements UpdateManager.Callback
 	private String releaseLine( UpdateManager.Release release )
 	{
 		return release.label() + " \u00b7 " + release.versionCode;
-	}
-
-	private String channelName()
-	{
-		return activity.getString( R.string.update_channel_name );
 	}
 
 	private void notifyRow( String label, int colorRes )

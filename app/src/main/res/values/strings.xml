@@ -83,6 +83,25 @@
 	<string name="update_row_unverified" translatable="false">UNVERIFIED</string>
 	<string name="update_row_installing" translatable="false">INSTALLING</string>
 	<string name="update_row_failed" translatable="false">FAILED</string>
+	<string name="update_overline" translatable="false">RELEASE VERIFICATION</string>
+	<string name="update_installed_label" translatable="false">INSTALLED</string>
+	<string name="update_latest_label" translatable="false">LATEST</string>
+	<string name="update_channel_label" translatable="false">CHANNEL</string>
+	<string name="update_channel_live" translatable="false">STABLE · PUBLIC RELEASE</string>
+	<string name="update_channel_checking" translatable="false">VERIFYING SIGNED MANIFEST</string>
+	<string name="update_channel_offline" translatable="false">OFFLINE · CACHED MANIFEST</string>
+	<string name="update_channel_offline_none" translatable="false">UNREACHABLE</string>
+	<string name="update_channel_name_value" translatable="false">PUBLIC RELEASE</string>
+	<string name="update_whats_new" translatable="false">WHAT\'S NEW</string>
+	<string name="update_whats_new_build" translatable="false">BUILD %1$d</string>
+	<string name="update_whats_new_default" translatable="false">Stability, security and performance improvements for this release.</string>
+	<string name="update_release_info" translatable="false">RELEASE INFO</string>
+	<string name="update_info_package" translatable="false">PACKAGE</string>
+	<string name="update_info_size" translatable="false">SIZE</string>
+	<string name="update_info_published" translatable="false">PUBLISHED</string>
+	<string name="update_info_checksum" translatable="false">SHA-256</string>
+	<string name="update_trust" translatable="false">SIGNED APK  ·  SHA-256 VERIFIED  ·  SYSTEM INSTALLER</string>
+	<string name="update_downloading_detail_short" translatable="false">Downloading and verifying the signed package...</string>
 
 	<!-- VX About dialog -->
 	<string name="app_name" translatable="false">CS:S Android</string>
