@@ -102,6 +102,8 @@
 	<string name="update_info_checksum" translatable="false">SHA-256</string>
 	<string name="update_trust" translatable="false">SIGNED APK  ·  SHA-256 VERIFIED  ·  SYSTEM INSTALLER</string>
 	<string name="update_downloading_detail_short" translatable="false">Downloading and verifying the signed package...</string>
+	<string name="update_row_title" translatable="false">SYSTEM UPDATE</string>
+	<string name="update_action_hint" translatable="false">TAP TO CHECK FOR UPDATES</string>
 
 	<!-- VX About dialog -->
 	<string name="app_name" translatable="false">CS:S Android</string>
