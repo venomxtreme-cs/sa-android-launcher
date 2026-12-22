@@ -1,13 +1,18 @@
 package me.nillerusr;
 
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -59,6 +64,10 @@ public class LauncherActivity extends Activity
 {
 	public static String TAG = "LauncherActivity";
 
+	private static final int STEAM_AUTH_PORT = 27099;
+	private static final int STEAM_AUTH_PROBE_TIMEOUT_MS = 900;
+	private static final int STEAM_AUTH_PROFILE_MAX = 4096;
+
 	public static String MOD_NAME = "cstrike";
 	public static String PKG_NAME;
 
@@ -69,6 +78,7 @@ public class LauncherActivity extends Activity
 	private TextView statusText;
 	private TextView statusDetail;
 	private TextView configStatus;
+	private TextView steamMode;
 	private View statusDot;
 	private ObjectAnimator statusPulse;
 
@@ -171,6 +181,7 @@ public class LauncherActivity extends Activity
 		statusText = findViewById( R.id.status_text );
 		statusDetail = findViewById( R.id.status_detail );
 		configStatus = findViewById( R.id.config_status );
+		steamMode = findViewById( R.id.steam_mode );
 		statusDot = findViewById( R.id.status_dot );
 
 		GamePath.addTextChangedListener( new TextWatcher()
@@ -190,9 +201,9 @@ public class LauncherActivity extends Activity
 		// permissions check
 		applyPermissions( new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO }, REQUEST_PERMISSIONS );
 
-		// Identity only.  The launcher writes cstrike/autoexec.cfg from whatever
-		// /sdcard/srceng/custom_steamid.txt holds, then gets out of the way.
-		writeNoSteamDefaults( GamePath.getText().toString() );
+		// Identity and ticket source.  The launcher writes cstrike/autoexec.cfg
+		// from custom_steamid.txt and the live Steam Auth companion state.
+		updateAuthModeLabel( writeNoSteamDefaults( GamePath.getText().toString() ) );
 
 		// Release gate.  The launcher stays locked only when the release channel
 		// says this install is outdated.  An up-to-date or unconfigured build
@@ -218,12 +229,7 @@ public class LauncherActivity extends Activity
 	}
 
 	//----------------------------------------------------------------------------------------
-	// Identity
-	//
-	// There is no Steam session on this device and the engine has no ticket path
-	// any more, so the only thing a server receives is a custom SteamID.  That is
-	// enough for no-Steam servers: they render the scoreboard from it, and it is
-	// the value any admin or privilege list matches against.
+	// Identity and ticket source
 	//
 	// /sdcard/srceng/custom_steamid.txt holds a SteamID64 ("76561199844625966")
 	// or a legacy rendered id ("STEAM_0:0:94118019") on its first line.  When the
@@ -231,32 +237,40 @@ public class LauncherActivity extends Activity
 	// absent the block carries nothing and the engine falls back to its device
 	// id.  The block is stripped and rewritten on every launch, so a stale value
 	// never survives a file change.
+	//
+	// vx_auth_mode is chosen from the Steam Auth companion over loopback:
+	// signed in and owns CS:S (AppID 240) -> "live"; companion offline, signed
+	// out, still checking ownership, or the account has no CS:S -> "revemu".
+	// The engine reads the live ticket only in live/auto, so a no-game account
+	// never sends a Steam ticket it cannot validate.
 	//----------------------------------------------------------------------------------------
-	private void writeNoSteamDefaults( String gamePath )
+	private String writeNoSteamDefaults( String gamePath )
 	{
 		if ( gamePath == null || gamePath.isEmpty() )
-			return;
-
-		final String begin = "// vx-identity begin";
-		final String end = "// vx-identity end";
-
-		String steamID = readCustomSteamID();
-
-		StringBuilder block = new StringBuilder();
-		block.append( begin ).append( '\n' );
-		if ( !steamID.isEmpty() )
-			block.append( "cl_customsteamid \"" ).append( steamID ).append( "\"\n" );
-		block.append( end ).append( '\n' );
+			return "revemu";
 
 		try
 		{
 			File gameDir = new File( gamePath );
 			if ( !gameDir.isDirectory() )
-				return;
+				return "revemu";
 
 			File cfgDir = new File( gameDir, MOD_NAME + "/cfg" );
 			if ( !cfgDir.isDirectory() && !cfgDir.mkdirs() )
-				return;
+				return "revemu";
+
+			final String begin = "// vx-identity begin";
+			final String end = "// vx-identity end";
+
+			String steamID = readCustomSteamID();
+			String authMode = resolveAuthMode();
+
+			StringBuilder block = new StringBuilder();
+			block.append( begin ).append( '\n' );
+			if ( !steamID.isEmpty() )
+				block.append( "cl_customsteamid \"" ).append( steamID ).append( "\"\n" );
+			block.append( "vx_auth_mode \"" ).append( authMode ).append( "\"\n" );
+			block.append( end ).append( '\n' );
 
 			File autoexec = new File( cfgDir, "autoexec.cfg" );
 
@@ -301,11 +315,97 @@ public class LauncherActivity extends Activity
 			{
 				out.close();
 			}
+			return authMode;
 		}
 		catch ( IOException | SecurityException e )
 		{
 			Log.w( TAG, "identity block skipped: " + e );
+			return "revemu";
 		}
+	}
+
+	// Ask the on-device companion for the signed-in account profile.  The
+	// socket runs on a worker thread because Android rejects network I/O on
+	// the UI thread; the caller waits at most STEAM_AUTH_PROBE_TIMEOUT_MS.
+	private String resolveAuthMode()
+	{
+		final String[] mode = { "revemu" };
+		Thread probe = new Thread( () ->
+		{
+			String profile = readCompanionProfile();
+			if( profile != null && profileOwnsCss( profile ) )
+				mode[0] = "live";
+		}, "vx-auth-probe" );
+		probe.setDaemon( true );
+		probe.start();
+
+		try
+		{
+			probe.join( STEAM_AUTH_PROBE_TIMEOUT_MS );
+		}
+		catch( InterruptedException e )
+		{
+			Thread.currentThread().interrupt();
+			return "revemu";
+		}
+
+		if( probe.isAlive() )
+		{
+			Log.w( TAG, "Steam Auth companion probe timed out; vx_auth_mode=revemu" );
+			return "revemu";
+		}
+
+		Log.i( TAG, "Steam Auth companion checked; vx_auth_mode=" + mode[0] );
+		return mode[0];
+	}
+
+	private static boolean profileOwnsCss( String profile )
+	{
+		for( String line : profile.split( "\n" ) )
+		{
+			if( line.trim().equals( "owns=1" ) )
+				return true;
+		}
+		return false;
+	}
+
+	private String readCompanionProfile()
+	{
+		try( Socket socket = new Socket() )
+		{
+			socket.connect( new InetSocketAddress( InetAddress.getLoopbackAddress(), STEAM_AUTH_PORT ), 350 );
+			socket.setSoTimeout( 400 );
+
+			socket.getOutputStream().write( "PROFILE\n".getBytes( StandardCharsets.US_ASCII ) );
+			socket.getOutputStream().flush();
+
+			DataInputStream in = new DataInputStream( socket.getInputStream() );
+			byte[] lenBuf = new byte[ 4 ];
+			in.readFully( lenBuf );
+			int len = ( lenBuf[ 0 ] & 0xff )
+					| ( ( lenBuf[ 1 ] & 0xff ) << 8 )
+					| ( ( lenBuf[ 2 ] & 0xff ) << 16 )
+					| ( ( lenBuf[ 3 ] & 0xff ) << 24 );
+			if( len <= 0 || len > STEAM_AUTH_PROFILE_MAX )
+				return null;
+
+			byte[] body = new byte[ len ];
+			in.readFully( body );
+			return new String( body, StandardCharsets.UTF_8 );
+		}
+		catch( IOException | SecurityException e )
+		{
+			return null;
+		}
+	}
+
+	private void updateAuthModeLabel( String authMode )
+	{
+		if( steamMode == null )
+			return;
+		steamMode.setText( "live".equals( authMode )
+				? R.string.launcher_config_steam_live
+				: R.string.launcher_config_steam_revemu );
 	}
 
 	// First non-empty line of /sdcard/srceng/custom_steamid.txt that parses as a
@@ -416,6 +516,7 @@ public class LauncherActivity extends Activity
 	{
 		super.onResume();
 		updateLaunchStatus();
+		updateAuthModeLabel( resolveAuthMode() );
 		if( updateGate != null )
 			updateGate.onActivityResume();
 	}
@@ -707,11 +808,15 @@ public class LauncherActivity extends Activity
 		editor.commit();
 	}
 
-	private Intent prepareIntent( Intent i )
+	private Intent prepareIntent( Intent i, String authMode )
 	{
 		String argv = SharedUtil.prepareArgv( cmdArgs.getText().toString() );
 		i.addFlags( Intent.FLAG_ACTIVITY_NEW_TASK );
 		saveSettings( mPref.edit() );
+
+		// Appended last so the launcher's resolved ticket source wins over any
+		// stale +vx_auth_mode typed into the command-line field.
+		argv = argv + "+vx_auth_mode " + authMode + " ";
 
 		/*// SanyaSho: add -force_hardware_id here
 		String APKKEY = CertCheck.getApkKey();
@@ -753,10 +858,12 @@ public class LauncherActivity extends Activity
 
 		saveSettings( editor );
 
-		// No Steam anywhere: write the identity block and go.
-		writeNoSteamDefaults( GamePath.getText().toString() );
+		// Write the identity/ticket source block and pass the same source on
+		// the command line so the engine cannot read a stale config value.
+		String authMode = writeNoSteamDefaults( GamePath.getText().toString() );
+		updateAuthModeLabel( authMode );
 
-		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ) ) );
+		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ), authMode ) );
 	}
 
 	public void onPause()

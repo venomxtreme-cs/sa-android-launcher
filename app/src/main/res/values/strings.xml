@@ -32,7 +32,9 @@
 	<string name="launcher_config_system" translatable="false">SYSTEM CHECK</string>
 	<string name="launcher_config_gamefiles" translatable="false">Game files</string>
 	<string name="launcher_config_steam" translatable="false">Steam companion</string>
-	<string name="launcher_config_steam_value" translatable="false">AUTO</string>
+	<string name="launcher_config_steam_value" translatable="false">REVEMU</string>
+	<string name="launcher_config_steam_live" translatable="false">LIVE</string>
+	<string name="launcher_config_steam_revemu" translatable="false">REVEMU</string>
 	<string name="launcher_config_renderer" translatable="false">Renderer</string>
 	<string name="launcher_config_renderer_value" translatable="false">GLES 3.2</string>
 	<string name="launcher_status_ready" translatable="false">READY TO DEPLOY</string>
