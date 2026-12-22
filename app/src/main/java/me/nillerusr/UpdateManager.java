@@ -52,8 +52,10 @@ import java.util.concurrent.Executors;
  * published.
  *
  * Policy:
- *   - no Wi-Fi and no mobile data  -> the client stays locked (OFFLINE);
- *   - manifest newer than the install -> the client stays locked (OUTDATED);
+ *   - update channel not configured -> launch normally (CURRENT), online or offline;
+ *   - no network, no cached newer release -> launch normally (CURRENT/UNVERIFIED);
+ *   - no network, cached release newer than the install -> locked (OUTDATED);
+ *   - manifest newer than the install -> locked (OUTDATED);
  *   - manifest reachable and equal     -> launch normally (CURRENT);
  *   - manifest unreachable but nothing cached says we are behind
  *     -> launch normally (UNVERIFIED), so a GitHub outage never bricks a
@@ -208,6 +210,12 @@ public final class UpdateManager
 	}
 
 	//----------------------------------------------------------------- transport
+
+	public static boolean isUpdateChannelConfigured( Context ctx )
+	{
+		String url = ctx.getString( R.string.update_manifest_url );
+		return url != null && !url.trim().isEmpty();
+	}
 
 	public static boolean isOnline( Context ctx )
 	{
@@ -391,20 +399,26 @@ public final class UpdateManager
 		int installedCode = installedVersionCode( ctx );
 		long installedStamp = installedBuildStamp( ctx );
 
+		// A build with no update channel configured (test/release APK with an
+		// empty update_manifest_url) never checks, prompts, or locks - even
+		// with no network.
+		String url = ctx.getString( R.string.update_manifest_url );
+		url = url == null ? "" : url.trim();
+		if( url.isEmpty() )
+			return new Result( Status.CURRENT, null, "Update channel is not configured" );
+
 		if( !isOnline( ctx ) )
 		{
 			if( isOlder( cached, installedCode, installedStamp ) )
 				return new Result( Status.OUTDATED, cached, "No connection · the published build is newer than this one" );
-			return new Result( Status.OFFLINE, cached, "No Wi-Fi or mobile data" );
+			if( cached != null )
+				return new Result( Status.CURRENT, cached, "Offline · installed build is current" );
+			return new Result( Status.UNVERIFIED, null, "Offline · no cached release, installed build allowed" );
 		}
-
-		String url = ctx.getString( R.string.update_manifest_url );
-		if( url == null || url.trim().isEmpty() )
-			return new Result( Status.CURRENT, null, "Update channel is not configured" );
 
 		try
 		{
-			String body = httpGetString( url.trim(), "VXClient-Android/" + installedVersionName( ctx ) );
+			String body = httpGetString( url, "VXClient-Android/" + installedVersionName( ctx ) );
 			String manifest = extractManifest( body );
 			Release release = parse( manifest );
 			saveCached( ctx, manifest );
@@ -424,13 +438,16 @@ public final class UpdateManager
 
 	/**
 	 * Fast, synchronous gate used by the game activity.  It never performs
-	 * network I/O: it only reads connectivity and the last manifest that was
-	 * verified, so it cannot stall engine startup.
+	 * network I/O: it only reads the last manifest that was verified.  An
+	 * unconfigured update channel or an install that is equal to/newer than
+	 * the cached manifest is allowed offline; only a cached manifest that is
+	 * genuinely newer than this install blocks the game.
 	 */
 	public static boolean isLaunchAllowed( Context ctx )
 	{
-		if( !isOnline( ctx ) )
-			return false;
+		String url = ctx.getString( R.string.update_manifest_url );
+		if( url == null || url.trim().isEmpty() )
+			return true;
 
 		Release cached = loadCached( ctx );
 		if( cached == null )

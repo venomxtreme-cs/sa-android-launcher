@@ -16,7 +16,9 @@ successful check) and compares it with its own version:
 
 | Situation | Result |
 | --- | --- |
-| No Wi-Fi and no mobile data | **CONNECTION REQUIRED** - app locked, `RETRY` only |
+| `update_manifest_url` empty (test / no-update-prompt release) | Launch allowed, online or offline - no check, no prompt |
+| No network and installed build is current vs cached manifest | Launch allowed (up-to-date install works offline) |
+| No network and cached manifest is newer than the installed build | **UPDATE REQUIRED** - install is genuinely behind |
 | Manifest newer than the installed build (`versionCode`, `buildStamp` for VX Client, or `minimumVersionCode`) | **UPDATE REQUIRED** - app locked until updated |
 | Manifest reachable and equal | Launch allowed |
 | Manifest unreachable (GitHub down) and nothing cached says the install is behind | Launch allowed (fail-open, never bricks an up-to-date install) |

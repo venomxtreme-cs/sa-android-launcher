@@ -194,11 +194,16 @@ public class LauncherActivity extends Activity
 		// /sdcard/srceng/custom_steamid.txt holds, then gets out of the way.
 		writeNoSteamDefaults( GamePath.getText().toString() );
 
-		// Release gate.  The launcher stays locked until the install is verified
-		// against the public release channel: no Wi-Fi / mobile data or a build
-		// older than the published one keeps the game out of reach.
+		// Release gate.  The launcher stays locked only when the release channel
+		// says this install is outdated.  An up-to-date or unconfigured build
+		// starts normally, including with no network.
 		View updateRow = findViewById( R.id.row_update );
 		TextView updateStatus = findViewById( R.id.update_status );
+
+		// Test / no-prompt release builds have no update channel.  Hide the
+		// update row and skip the gate entirely so nothing is checked or shown.
+		if( updateRow != null && !UpdateManager.isUpdateChannelConfigured( this ) )
+			updateRow.setVisibility( View.GONE );
 
 		updateGate = new UpdateGate( this );
 		if( updateRow != null )

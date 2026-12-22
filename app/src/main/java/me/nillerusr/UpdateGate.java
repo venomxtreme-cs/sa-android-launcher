@@ -78,6 +78,20 @@ public final class UpdateGate implements UpdateManager.Callback
 	public void start( Runnable onAllowed )
 	{
 		this.onAllowed = onAllowed;
+
+		// No update channel configured (test / no-prompt release): skip the
+		// gate entirely.  No checking dialog, no lock, online or offline.
+		if( !UpdateManager.isUpdateChannelConfigured( activity ) )
+		{
+			allowed = true;
+			hideDialog();
+			Runnable run = onAllowed;
+			this.onAllowed = null;
+			if( run != null )
+				run.run();
+			return;
+		}
+
 		ensureDialog();
 		showChecking();
 		UpdateManager.check( activity, this );
@@ -577,6 +591,9 @@ public final class UpdateGate implements UpdateManager.Callback
 	 */
 	public void recheck()
 	{
+		if( !UpdateManager.isUpdateChannelConfigured( activity ) )
+			return;
+
 		if( !allowed )
 		{
 			if( ui == Ui.CHECKING || ui == Ui.DOWNLOADING || ui == Ui.INSTALLING )

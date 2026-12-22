@@ -422,11 +422,12 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 		Log.v( TAG, "onCreate()" );
 		super.onCreate( savedInstanceState );
 
-		// Release gate: the engine refuses to start on an install that is
-		// offline or older than the published release.
+		// Release gate: the engine refuses to start only when the cached
+		// release channel is genuinely newer than this install.  Offline and
+		// up to date is allowed.
 		if( !me.nillerusr.UpdateManager.isLaunchAllowed( this ) )
 		{
-			Log.w( TAG, "Launch blocked: install is offline or behind the release channel" );
+			Log.w( TAG, "Launch blocked: install is behind the cached release channel" );
 			finish();
 			return;
 		}
