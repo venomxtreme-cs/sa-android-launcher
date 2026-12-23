@@ -91,6 +91,7 @@ public class LauncherActivity extends Activity
 	private Switch switchSourceMod;
 	private TextView modsStatus;
 	private boolean updatingSwitches;
+	private volatile boolean launchInProgress;
 
 	final static int REQUEST_PERMISSIONS = 42;
 
@@ -216,7 +217,14 @@ public class LauncherActivity extends Activity
 
 		// Identity and ticket source.  The launcher writes cstrike/autoexec.cfg
 		// from custom_steamid.txt and the live Steam Auth companion state.
-		updateAuthModeLabel( writeNoSteamDefaults( GamePath.getText().toString() ) );
+		// Probe on a worker: the companion socket can block up to a second and
+		// Android kills activities that stall on the UI thread at startup.
+		final String startupGamePath = GamePath.getText().toString();
+		new Thread( () ->
+		{
+			final String startupAuthMode = writeNoSteamDefaults( startupGamePath );
+			runOnUiThread( () -> updateAuthModeLabel( startupAuthMode ) );
+		}, "vx-startup-auth" ).start();
 
 		// Release gate.  The launcher stays locked only when the release channel
 		// says this install is outdated.  An up-to-date or unconfigured build
@@ -654,7 +662,11 @@ public class LauncherActivity extends Activity
 		super.onResume();
 		updateLaunchStatus();
 		updateModsStatus( true );
-		updateAuthModeLabel( resolveAuthMode() );
+		new Thread( () ->
+		{
+			final String authMode = resolveAuthMode();
+			runOnUiThread( () -> updateAuthModeLabel( authMode ) );
+		}, "vx-resume-auth" ).start();
 		if( updateGate != null )
 			updateGate.onActivityResume();
 	}
@@ -1003,33 +1015,48 @@ public class LauncherActivity extends Activity
 
 		saveSettings( editor );
 
-		// Write the identity/ticket source block and pass the same source on
-		// the command line so the engine cannot read a stale config value.
-		String gamePath = GamePath.getText().toString();
-		String authMode = writeNoSteamDefaults( gamePath );
-		updateAuthModeLabel( authMode );
+		if( launchInProgress )
+			return;
+		launchInProgress = true;
+
+		final String gamePath = GamePath.getText().toString();
 
 		// SourceMod/MetaMod are offline-only.  Persist the toggles, make sure
 		// the addon payload is on disk and sync sourcemod.vdf before the engine
 		// starts.  ValveActivity2.initNatives turns the prefs into env vars.
-		boolean meta = switchMetaMod != null && switchMetaMod.isChecked();
-		boolean source = meta && switchSourceMod != null && switchSourceMod.isChecked();
+		final boolean meta = switchMetaMod != null && switchMetaMod.isChecked();
+		final boolean source = meta && switchSourceMod != null && switchSourceMod.isChecked();
 		mPref.edit()
 				.putBoolean( VxAddons.PREF_METAMOD, meta )
 				.putBoolean( VxAddons.PREF_SOURCEMOD, source )
 				.commit();
-		if( meta || source )
-		{
-			boolean ok = VxAddons.prepareForLaunch( this, gamePath, meta, source );
-			if( !ok )
-				Toast.makeText( this, R.string.launcher_mods_files_failed, Toast.LENGTH_LONG ).show();
-		}
-		else
-		{
-			VxAddons.syncSourceModVdf( gamePath, false );
-		}
 
-		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ), authMode ) );
+		// Autoexec write and addon extraction touch shared storage: first-run
+		// extraction is ~800 files and takes seconds on a phone.  Doing it on
+		// the UI thread froze the launcher into an ANR, so do the whole
+		// pre-launch prep on a worker and start SDLActivity on the UI thread.
+		new Thread( () ->
+		{
+			boolean ok = true;
+			String authMode = writeNoSteamDefaults( gamePath );
+			if( meta || source )
+				ok = VxAddons.prepareForLaunch( getApplicationContext(), gamePath, meta, source );
+			else
+				VxAddons.syncSourceModVdf( gamePath, false );
+
+			final boolean addonsOk = ok;
+			final String resolvedAuthMode = authMode;
+			runOnUiThread( () ->
+			{
+				launchInProgress = false;
+				if( isFinishing() || isDestroyed() )
+					return;
+				updateAuthModeLabel( resolvedAuthMode );
+				if( !addonsOk )
+					Toast.makeText( LauncherActivity.this, R.string.launcher_mods_files_failed, Toast.LENGTH_LONG ).show();
+				startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ), resolvedAuthMode ) );
+			} );
+		}, "vx-launch-prep" ).start();
 	}
 
 	public void onPause()
