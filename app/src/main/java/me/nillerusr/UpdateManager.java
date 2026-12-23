@@ -409,11 +409,12 @@ public final class UpdateManager
 
 		if( !isOnline( ctx ) )
 		{
-			if( isOlder( cached, installedCode, installedStamp ) )
-				return new Result( Status.OUTDATED, cached, "No connection · the published build is newer than this one" );
+			// Offline is never a lock: an up-to-date install plays without Wi-Fi,
+			// and a pending update is enforced by the next online check instead
+			// of showing an UPDATE REQUIRED dead end with no way to download it.
 			if( cached != null )
-				return new Result( Status.CURRENT, cached, "Offline · installed build is current" );
-			return new Result( Status.UNVERIFIED, null, "Offline · no cached release, installed build allowed" );
+				return new Result( Status.CURRENT, cached, "Offline · installed build allowed" );
+			return new Result( Status.UNVERIFIED, null, "Offline · installed build allowed" );
 		}
 
 		try
@@ -439,14 +440,17 @@ public final class UpdateManager
 	/**
 	 * Fast, synchronous gate used by the game activity.  It never performs
 	 * network I/O: it only reads the last manifest that was verified.  An
-	 * unconfigured update channel or an install that is equal to/newer than
-	 * the cached manifest is allowed offline; only a cached manifest that is
-	 * genuinely newer than this install blocks the game.
+	 * unconfigured update channel or an offline launch is always allowed;
+	 * only an online launch with a cached manifest newer than this install
+	 * blocks the game until the update is applied.
 	 */
 	public static boolean isLaunchAllowed( Context ctx )
 	{
 		String url = ctx.getString( R.string.update_manifest_url );
 		if( url == null || url.trim().isEmpty() )
+			return true;
+
+		if( !isOnline( ctx ) )
 			return true;
 
 		Release cached = loadCached( ctx );
