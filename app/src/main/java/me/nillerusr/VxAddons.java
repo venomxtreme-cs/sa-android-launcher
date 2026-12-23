@@ -109,6 +109,27 @@ public final class VxAddons
 		}
 	}
 
+	/** Create the SourceMod runtime directories even when the zip has no
+	 *  entries for them (empty directories are not stored in the zip). */
+	private static void ensureModDirs( File addons )
+	{
+		String[] dirs = {
+			"sourcemod/plugins",
+			"sourcemod/extensions",
+			"sourcemod/configs",
+			"sourcemod/gamedata",
+			"sourcemod/translations",
+			"sourcemod/logs",
+			"metamod"
+		};
+		for( String rel : dirs )
+		{
+			File d = new File( addons, rel );
+			if( !d.isDirectory() )
+				d.mkdirs();
+		}
+	}
+
 	/**
 	 * Extract assets/addons.zip into <gamepath>/cstrike/addons when missing or
 	 * when the APK's addon stamp changed.  Shared libraries (.so) are never
@@ -129,6 +150,7 @@ public final class VxAddons
 				&& stamp.equals( pref.getString( PREF_STAMP, "" ) )
 				&& readSmallText( stampFile ).trim().equals( stamp ) )
 		{
+			ensureModDirs( addons );
 			return true;
 		}
 
@@ -137,6 +159,7 @@ public final class VxAddons
 			Log.w( TAG, "cannot create " + addons );
 			return false;
 		}
+		ensureModDirs( addons );
 
 		AssetManager am = context.getAssets();
 		int entries = 0;
