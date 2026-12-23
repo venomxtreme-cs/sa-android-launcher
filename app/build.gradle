@@ -1,7 +1,3 @@
-import java.time.LocalDateTime
-import java.time.Month
-import java.time.temporal.ChronoUnit
-
 plugins {
 	id 'com.android.application'
 }
@@ -24,7 +20,7 @@ android {
 
 	// Build identity is fixed per build: the release channel manifest carries
 	// the same three values, so the gate compares like for like.
-	project.ext.vxVersionCode = getBuildNum()
+	project.ext.vxVersionCode = 1402
 	project.ext.vxVersionName = "1.09"
 	project.ext.vxBuildStamp = (System.currentTimeMillis() / 1000L) as long
 
@@ -79,11 +75,4 @@ tasks.matching { it.name == "preBuild" }.configureEach { dependsOn "vxBuildInfo"
 
 dependencies {
 	implementation 'androidx.appcompat:appcompat:1.3.1'
-}
-
-static def getBuildNum() {
-	LocalDateTime now = LocalDateTime.now()
-	LocalDateTime releaseDate = LocalDateTime.of(2023, Month.FEBRUARY, 18, 0, 0, 0)
-	int qBuildNum = releaseDate.until(now, ChronoUnit.DAYS)
-	return qBuildNum-1
 }
