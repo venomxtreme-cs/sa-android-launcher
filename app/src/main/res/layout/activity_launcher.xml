@@ -149,8 +149,15 @@
 			android:overScrollMode="never"
 			android:scrollbars="none">
 
+			<!-- Single ScrollView child: hosts the MAIN and MODS tab bodies. -->
 			<LinearLayout
-				android:id="@+id/tab_main_content"
+				android:id="@+id/body_content"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical">
+
+				<LinearLayout
+					android:id="@+id/tab_main_content"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:orientation="vertical"
@@ -722,6 +729,7 @@
 						android:textColor="@color/vx_orange_hot"
 						android:textSize="9sp" />
 				</LinearLayout>
+			</LinearLayout>
 			</LinearLayout>
 		</ScrollView>
 
