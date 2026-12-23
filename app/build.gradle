@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
 	id 'com.android.application'
 }
 
@@ -27,7 +27,7 @@ android {
 	defaultConfig {
 		applicationId "com.venomxtreme.valvesource"
 		minSdk 24
-		targetSdk 29
+		targetSdk 28
 		versionCode project.ext.vxVersionCode
 		versionName project.ext.vxVersionName
 		resValue "string", "build_stamp", project.ext.vxBuildStamp.toString()
