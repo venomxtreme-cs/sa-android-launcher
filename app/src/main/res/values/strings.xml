@@ -47,6 +47,23 @@
 	<string name="launcher_deploy" translatable="false">DEPLOY</string>
 	<string name="launcher_config_hint" translatable="false">Settings save automatically.</string>
 
+	<!-- VX launcher tabs + mods/addons -->
+	<string name="launcher_tab_main" translatable="false">MAIN</string>
+	<string name="launcher_tab_mods" translatable="false">MODS</string>
+	<string name="launcher_mods_title" translatable="false">MODS &amp; ADDONS</string>
+	<string name="launcher_mods_index" translatable="false">02</string>
+	<string name="launcher_mods_metamod" translatable="false">MetaMod:Source</string>
+	<string name="launcher_mods_metamod_detail" translatable="false">Loader for SourceMod plugins</string>
+	<string name="launcher_mods_sourcemod" translatable="false">SourceMod</string>
+	<string name="launcher_mods_sourcemod_detail" translatable="false">Requires MetaMod:Source</string>
+	<string name="launcher_mods_offline_note" translatable="false">Offline / local play only. SourceMod and MetaMod stay disabled when connecting to online servers.</string>
+	<string name="launcher_mods_status_off" translatable="false">OFFLINE MODS OFF</string>
+	<string name="launcher_mods_status_on_meta" translatable="false">METAMOD ON  SOURCEMOD OFF</string>
+	<string name="launcher_mods_status_on_both" translatable="false">METAMOD ON  SOURCEMOD ON</string>
+	<string name="launcher_mods_files_ready" translatable="false">Addon files ready (%1$d files)</string>
+	<string name="launcher_mods_files_missing" translatable="false">Addon files not extracted yet</string>
+	<string name="launcher_mods_files_failed" translatable="false">Addon extraction failed</string>
+
 	<!-- VX system update gate -->
 	<string name="update_title" translatable="false">SYSTEM UPDATE</string>
 	<string name="update_tagline" translatable="false">SIGNED RELEASE CHANNEL</string>

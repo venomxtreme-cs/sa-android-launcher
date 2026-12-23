@@ -92,6 +92,52 @@
 			</LinearLayout>
 		</LinearLayout>
 
+		<!-- ================= TABS ================= -->
+		<LinearLayout
+			android:id="@+id/tab_bar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="10dp"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/tab_main"
+				android:layout_width="0dp"
+				android:layout_height="36dp"
+				android:layout_weight="1"
+				android:background="@drawable/button_ghost"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.14"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:stateListAnimator="@null"
+				android:text="@string/launcher_tab_main"
+				android:textAllCaps="false"
+				android:textColor="@color/vx_orange_hot"
+				android:textSize="11sp"
+				android:textStyle="bold" />
+
+			<Button
+				android:id="@+id/tab_mods"
+				android:layout_width="0dp"
+				android:layout_height="36dp"
+				android:layout_marginStart="8dp"
+				android:layout_weight="1"
+				android:background="@drawable/button_ghost"
+				android:fontFamily="sans-serif-condensed"
+				android:gravity="center"
+				android:letterSpacing="0.14"
+				android:minWidth="0dp"
+				android:minHeight="0dp"
+				android:stateListAnimator="@null"
+				android:text="@string/launcher_tab_mods"
+				android:textAllCaps="false"
+				android:textColor="@color/vx_cyan"
+				android:textSize="11sp"
+				android:textStyle="bold" />
+		</LinearLayout>
+
 		<!-- ================= BODY ================= -->
 		<ScrollView
 			android:id="@+id/body_scroll"
@@ -104,6 +150,7 @@
 			android:scrollbars="none">
 
 			<LinearLayout
+				android:id="@+id/tab_main_content"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:orientation="vertical"
@@ -503,6 +550,176 @@
 						android:letterSpacing="0.06"
 						android:text="@string/launcher_config_hint"
 						android:textColor="@color/vx_muted_dim"
+						android:textSize="9sp" />
+				</LinearLayout>
+			</LinearLayout>
+
+			<!-- MODS / ADDONS TAB -->
+			<LinearLayout
+				android:id="@+id/tab_mods_content"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:paddingBottom="4dp"
+				android:visibility="gone">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:background="@drawable/panel"
+					android:orientation="vertical"
+					android:paddingLeft="14dp"
+					android:paddingTop="12dp"
+					android:paddingRight="14dp"
+					android:paddingBottom="12dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<TextView
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif-condensed"
+							android:includeFontPadding="false"
+							android:letterSpacing="0.2"
+							android:shadowColor="#803FE6FF"
+							android:shadowDx="0"
+							android:shadowDy="0"
+							android:shadowRadius="8"
+							android:text="@string/launcher_mods_title"
+							android:textColor="@color/vx_text"
+							android:textSize="12sp"
+							android:textStyle="bold" />
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:fontFamily="monospace"
+							android:includeFontPadding="false"
+							android:text="@string/launcher_mods_index"
+							android:textColor="@color/vx_cyan"
+							android:textSize="11sp" />
+					</LinearLayout>
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="1dp"
+						android:layout_marginTop="9dp"
+						android:layout_marginBottom="10dp"
+						android:background="@drawable/divider" />
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<LinearLayout
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:orientation="vertical">
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_mods_metamod"
+								android:textColor="@color/vx_text"
+								android:textSize="12sp" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:layout_marginTop="2dp"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_mods_metamod_detail"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="9sp" />
+						</LinearLayout>
+
+						<Switch
+							android:id="@+id/switch_metamod"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:thumbTint="@color/vx_cyan"
+							android:trackTint="@color/vx_cyan_dim" />
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="10dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal">
+
+						<LinearLayout
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:orientation="vertical">
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_mods_sourcemod"
+								android:textColor="@color/vx_text"
+								android:textSize="12sp" />
+
+							<TextView
+								android:layout_width="wrap_content"
+								android:layout_height="wrap_content"
+								android:layout_marginTop="2dp"
+								android:fontFamily="sans-serif"
+								android:includeFontPadding="false"
+								android:text="@string/launcher_mods_sourcemod_detail"
+								android:textColor="@color/vx_muted_dim"
+								android:textSize="9sp" />
+						</LinearLayout>
+
+						<Switch
+							android:id="@+id/switch_sourcemod"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:thumbTint="@color/vx_orange_hot"
+							android:trackTint="@color/vx_orange_dim" />
+					</LinearLayout>
+
+					<View
+						android:layout_width="match_parent"
+						android:layout_height="1dp"
+						android:layout_marginTop="12dp"
+						android:layout_marginBottom="10dp"
+						android:background="@drawable/divider" />
+
+					<TextView
+						android:id="@+id/mods_status"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:fontFamily="monospace"
+						android:includeFontPadding="false"
+						android:text="@string/launcher_mods_status_off"
+						android:textColor="@color/vx_cyan"
+						android:textSize="10sp" />
+
+					<TextView
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:fontFamily="sans-serif"
+						android:includeFontPadding="false"
+						android:letterSpacing="0.04"
+						android:text="@string/launcher_mods_offline_note"
+						android:textColor="@color/vx_orange_hot"
 						android:textSize="9sp" />
 				</LinearLayout>
 			</LinearLayout>

@@ -12,6 +12,7 @@ import android.util.Log;
 
 import me.nillerusr.ExtractAssets;
 import me.nillerusr.LauncherActivity;
+import me.nillerusr.VxAddons;
 import com.venomxtreme.valvesource.R;
 
 public class ValveActivity2 // not activity, i am lazy to change native methods
@@ -106,6 +107,15 @@ public class ValveActivity2 // not activity, i am lazy to change native methods
 		setenv( "APP_DATA_PATH", appinf.dataDir, 1 );
 		setenv( "APP_LIB_PATH", appinf.nativeLibraryDir, 1 );
 		setenv( "VALVE_GAME_PATH", gamepath, 1 );
+
+		// SourceMod/MetaMod are offline-only.  The engine reads these env vars
+		// in LoadThisDll (libmm_server.so vs libserver.so) and CL_Connect
+		// blocks every non-localhost address while the mods are active.
+		boolean metaEnabled = mPref.getBoolean( VxAddons.PREF_METAMOD, false );
+		boolean sourceEnabled = metaEnabled && mPref.getBoolean( VxAddons.PREF_SOURCEMOD, false );
+		setenv( "VX_METAMOD_ENABLED", metaEnabled ? "1" : "0", 1 );
+		setenv( "VX_SOURCEMOD_ENABLED", sourceEnabled ? "1" : "0", 1 );
+		Log.v( "SRCAPK", "vx mods: metamod=" + metaEnabled + " sourcemod=" + sourceEnabled );
 
 		Log.v( "SRCAPK", "argv=" + argv );
 		setArgs( argv );

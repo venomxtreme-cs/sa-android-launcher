@@ -51,6 +51,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -81,6 +82,15 @@ public class LauncherActivity extends Activity
 	private TextView steamMode;
 	private View statusDot;
 	private ObjectAnimator statusPulse;
+
+	private View tabMainContent;
+	private View tabModsContent;
+	private Button tabMainButton;
+	private Button tabModsButton;
+	private Switch switchMetaMod;
+	private Switch switchSourceMod;
+	private TextView modsStatus;
+	private boolean updatingSwitches;
 
 	final static int REQUEST_PERMISSIONS = 42;
 
@@ -177,6 +187,8 @@ public class LauncherActivity extends Activity
 		cmdArgs.setText( mPref.getString( "argv", getString( R.string.default_commandline_arguments ) ) );
 		GamePath.setText( mPref.getString( "gamepath", getDefaultDir() + "/srceng" ) );
 
+		setupTabs();
+
 		// HUD status bindings
 		statusText = findViewById( R.id.status_text );
 		statusDetail = findViewById( R.id.status_detail );
@@ -192,6 +204,7 @@ public class LauncherActivity extends Activity
 			public void afterTextChanged( Editable s )
 			{
 				updateLaunchStatus();
+				updateModsStatus( true );
 			}
 		} );
 
@@ -226,6 +239,130 @@ public class LauncherActivity extends Activity
 				updateStatus.setTextColor( color );
 			} );
 		updateGate.start( null );
+	}
+
+	//----------------------------------------------------------------------------------------
+	// Tabs + Mods/Addons tab
+	//----------------------------------------------------------------------------------------
+	private void setupTabs()
+	{
+		tabMainContent = findViewById( R.id.tab_main_content );
+		tabModsContent = findViewById( R.id.tab_mods_content );
+		tabMainButton = findViewById( R.id.tab_main );
+		tabModsButton = findViewById( R.id.tab_mods );
+		switchMetaMod = findViewById( R.id.switch_metamod );
+		switchSourceMod = findViewById( R.id.switch_sourcemod );
+		modsStatus = findViewById( R.id.mods_status );
+
+		tabMainButton.setOnClickListener( v -> selectTab( true ) );
+		tabModsButton.setOnClickListener( v -> selectTab( false ) );
+
+		boolean meta = VxAddons.isMetaModEnabled( mPref );
+		boolean source = VxAddons.isSourceModEnabled( mPref ) && meta;
+
+		updatingSwitches = true;
+		switchMetaMod.setChecked( meta );
+		switchSourceMod.setChecked( source );
+		updatingSwitches = false;
+
+		switchMetaMod.setOnCheckedChangeListener( ( button, checked ) ->
+		{
+			if( updatingSwitches )
+				return;
+			updatingSwitches = true;
+			if( !checked )
+				switchSourceMod.setChecked( false );
+			updatingSwitches = false;
+			persistModToggles();
+		} );
+
+		switchSourceMod.setOnCheckedChangeListener( ( button, checked ) ->
+		{
+			if( updatingSwitches )
+				return;
+			updatingSwitches = true;
+			if( checked && !switchMetaMod.isChecked() )
+				switchMetaMod.setChecked( true );
+			updatingSwitches = false;
+			persistModToggles();
+		} );
+
+		selectTab( true );
+		updateModsStatus( true );
+	}
+
+	private void selectTab( boolean mainTab )
+	{
+		if( tabMainContent == null || tabModsContent == null )
+			return;
+		tabMainContent.setVisibility( mainTab ? View.VISIBLE : View.GONE );
+		tabModsContent.setVisibility( mainTab ? View.GONE : View.VISIBLE );
+		tabMainButton.setAlpha( mainTab ? 1f : 0.55f );
+		tabModsButton.setAlpha( mainTab ? 0.55f : 1f );
+		tabMainButton.setSelected( mainTab );
+		tabModsButton.setSelected( !mainTab );
+	}
+
+	private void persistModToggles()
+	{
+		final boolean meta = switchMetaMod != null && switchMetaMod.isChecked();
+		final boolean source = meta && switchSourceMod != null && switchSourceMod.isChecked();
+
+		mPref.edit()
+				.putBoolean( VxAddons.PREF_METAMOD, meta )
+				.putBoolean( VxAddons.PREF_SOURCEMOD, source )
+				.commit();
+
+		updateModsStatus( true );
+
+		final String gamePath = GamePath != null ? GamePath.getText().toString().trim() : "";
+		if( meta || source )
+		{
+			new Thread( () ->
+			{
+				boolean ok = VxAddons.ensureAddonsExtracted( getApplicationContext(), gamePath );
+				VxAddons.syncSourceModVdf( gamePath, source );
+				final boolean extractedOk = ok;
+				runOnUiThread( () -> updateModsStatus( extractedOk ) );
+			}, "vx-addons-extract" ).start();
+		}
+		else
+		{
+			VxAddons.syncSourceModVdf( gamePath, false );
+		}
+	}
+
+	private void updateModsStatus( boolean extractedOk )
+	{
+		if( modsStatus == null || switchMetaMod == null || switchSourceMod == null )
+			return;
+
+		boolean meta = switchMetaMod.isChecked();
+		boolean source = meta && switchSourceMod.isChecked();
+		String gamePath = GamePath != null ? GamePath.getText().toString().trim() : "";
+		StringBuilder sb = new StringBuilder();
+
+		if( !meta )
+			sb.append( getString( R.string.launcher_mods_status_off ) );
+		else if( source )
+			sb.append( getString( R.string.launcher_mods_status_on_both ) );
+		else
+			sb.append( getString( R.string.launcher_mods_status_on_meta ) );
+
+		if( meta || source )
+		{
+			int files = VxAddons.countFiles( gamePath );
+			sb.append( "  " );
+			if( !extractedOk )
+				sb.append( getString( R.string.launcher_mods_files_failed ) );
+			else if( files > 0 )
+				sb.append( getString( R.string.launcher_mods_files_ready, files ) );
+			else
+				sb.append( getString( R.string.launcher_mods_files_missing ) );
+		}
+
+		modsStatus.setText( sb.toString() );
+		modsStatus.setTextColor( getColor( meta ? R.color.vx_green : R.color.vx_cyan ) );
 	}
 
 	//----------------------------------------------------------------------------------------
@@ -516,6 +653,7 @@ public class LauncherActivity extends Activity
 	{
 		super.onResume();
 		updateLaunchStatus();
+		updateModsStatus( true );
 		updateAuthModeLabel( resolveAuthMode() );
 		if( updateGate != null )
 			updateGate.onActivityResume();
@@ -805,6 +943,13 @@ public class LauncherActivity extends Activity
 
 		editor.putString( "argv", argv );
 		editor.putString( "gamepath", gamepath );
+		if( switchMetaMod != null && switchSourceMod != null )
+		{
+			boolean meta = switchMetaMod.isChecked();
+			boolean source = meta && switchSourceMod.isChecked();
+			editor.putBoolean( VxAddons.PREF_METAMOD, meta );
+			editor.putBoolean( VxAddons.PREF_SOURCEMOD, source );
+		}
 		editor.commit();
 	}
 
@@ -860,8 +1005,29 @@ public class LauncherActivity extends Activity
 
 		// Write the identity/ticket source block and pass the same source on
 		// the command line so the engine cannot read a stale config value.
-		String authMode = writeNoSteamDefaults( GamePath.getText().toString() );
+		String gamePath = GamePath.getText().toString();
+		String authMode = writeNoSteamDefaults( gamePath );
 		updateAuthModeLabel( authMode );
+
+		// SourceMod/MetaMod are offline-only.  Persist the toggles, make sure
+		// the addon payload is on disk and sync sourcemod.vdf before the engine
+		// starts.  ValveActivity2.initNatives turns the prefs into env vars.
+		boolean meta = switchMetaMod != null && switchMetaMod.isChecked();
+		boolean source = meta && switchSourceMod != null && switchSourceMod.isChecked();
+		mPref.edit()
+				.putBoolean( VxAddons.PREF_METAMOD, meta )
+				.putBoolean( VxAddons.PREF_SOURCEMOD, source )
+				.commit();
+		if( meta || source )
+		{
+			boolean ok = VxAddons.prepareForLaunch( this, gamePath, meta, source );
+			if( !ok )
+				Toast.makeText( this, R.string.launcher_mods_files_failed, Toast.LENGTH_LONG ).show();
+		}
+		else
+		{
+			VxAddons.syncSourceModVdf( gamePath, false );
+		}
 
 		startActivity( prepareIntent( new Intent( LauncherActivity.this, SDLActivity.class ), authMode ) );
 	}
