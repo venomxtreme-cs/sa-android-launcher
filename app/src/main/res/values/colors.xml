@@ -21,5 +21,6 @@
 	<color name="vx_muted">#9AAEC6</color>
 	<color name="vx_muted_dim">#5F7288</color>
 	<color name="vx_green">#59F7A5</color>
+	<color name="vx_green_dim">#3359F7A5</color>
 	<color name="vx_red">#FF5A7A</color>
 </resources>

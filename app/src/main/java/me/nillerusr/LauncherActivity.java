@@ -32,6 +32,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -43,6 +44,7 @@ import android.text.Editable;
 import android.text.Html;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -50,6 +52,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -90,10 +93,18 @@ public class LauncherActivity extends Activity
 	private Switch switchMetaMod;
 	private Switch switchSourceMod;
 	private TextView modsStatus;
+	private LinearLayout pluginsList;
+	private TextView pluginsCount;
+	private TextView pluginsStatus;
+	private Button buttonImportAddon;
+	private TextView importStatus;
+	private int pluginsRequestSeq;
 	private boolean updatingSwitches;
 	private volatile boolean launchInProgress;
 
 	final static int REQUEST_PERMISSIONS = 42;
+	private static final int REQUEST_IMPORT_ADDON = 43;
+	private static final int MAX_PLUGIN_ROWS = 250;
 
 	public void applyPermissions( final String[] permissions, final int code )
 	{
@@ -261,9 +272,16 @@ public class LauncherActivity extends Activity
 		switchMetaMod = findViewById( R.id.switch_metamod );
 		switchSourceMod = findViewById( R.id.switch_sourcemod );
 		modsStatus = findViewById( R.id.mods_status );
+		pluginsList = findViewById( R.id.plugins_list );
+		pluginsCount = findViewById( R.id.plugins_count );
+		pluginsStatus = findViewById( R.id.plugins_status );
+		buttonImportAddon = findViewById( R.id.button_import_addon );
+		importStatus = findViewById( R.id.import_status );
 
 		tabMainButton.setOnClickListener( v -> selectTab( true ) );
 		tabModsButton.setOnClickListener( v -> selectTab( false ) );
+		if( buttonImportAddon != null )
+			buttonImportAddon.setOnClickListener( v -> openAddonPicker() );
 
 		boolean meta = VxAddons.isMetaModEnabled( mPref );
 		boolean source = VxAddons.isSourceModEnabled( mPref ) && meta;
@@ -297,6 +315,7 @@ public class LauncherActivity extends Activity
 
 		selectTab( true );
 		updateModsStatus( true );
+		refreshPlugins();
 	}
 
 	private void selectTab( boolean mainTab )
@@ -309,6 +328,8 @@ public class LauncherActivity extends Activity
 		tabModsButton.setAlpha( mainTab ? 0.55f : 1f );
 		tabMainButton.setSelected( mainTab );
 		tabModsButton.setSelected( !mainTab );
+		if( !mainTab )
+			refreshPlugins();
 	}
 
 	private void persistModToggles()
@@ -331,7 +352,11 @@ public class LauncherActivity extends Activity
 				boolean ok = VxAddons.ensureAddonsExtracted( getApplicationContext(), gamePath );
 				VxAddons.syncSourceModVdf( gamePath, source );
 				final boolean extractedOk = ok;
-				runOnUiThread( () -> updateModsStatus( extractedOk ) );
+				runOnUiThread( () ->
+				{
+					updateModsStatus( extractedOk );
+					refreshPlugins();
+				} );
 			}, "vx-addons-extract" ).start();
 		}
 		else
@@ -371,6 +396,223 @@ public class LauncherActivity extends Activity
 
 		modsStatus.setText( sb.toString() );
 		modsStatus.setTextColor( getColor( meta ? R.color.vx_green : R.color.vx_cyan ) );
+	}
+
+	//----------------------------------------------------------------------------------------
+	// Mods tab: per-plugin switches + addon file import
+	//----------------------------------------------------------------------------------------
+	private void refreshPlugins()
+	{
+		if( pluginsList == null )
+			return;
+
+		final int seq = ++pluginsRequestSeq;
+		final String gamePath = GamePath != null ? GamePath.getText().toString().trim() : "";
+
+		if( pluginsStatus != null )
+		{
+			pluginsStatus.setVisibility( View.VISIBLE );
+			pluginsStatus.setText( R.string.launcher_mods_plugins_scanning );
+		}
+
+		new Thread( () ->
+		{
+			final List<VxAddons.PluginEntry> plugins = VxAddons.listPlugins( gamePath );
+			runOnUiThread( () ->
+			{
+				if( seq != pluginsRequestSeq || isFinishing() || isDestroyed() )
+					return;
+				renderPlugins( plugins, gamePath );
+			} );
+		}, "vx-plugins-scan" ).start();
+	}
+
+	private void renderPlugins( List<VxAddons.PluginEntry> plugins, String gamePath )
+	{
+		if( pluginsList == null )
+			return;
+
+		pluginsList.removeAllViews();
+
+		int enabledCount = 0;
+		int disabledCount = 0;
+		for( VxAddons.PluginEntry entry : plugins )
+		{
+			if( entry.enabled )
+				enabledCount++;
+			else
+				disabledCount++;
+		}
+
+		if( pluginsCount != null )
+		{
+			pluginsCount.setText( plugins.isEmpty() ? ""
+					: getString( R.string.launcher_mods_plugins_count, enabledCount, disabledCount ) );
+		}
+
+		if( pluginsStatus != null )
+		{
+			if( plugins.isEmpty() )
+			{
+				pluginsStatus.setVisibility( View.VISIBLE );
+				pluginsStatus.setText( R.string.launcher_mods_plugins_empty );
+			}
+			else
+			{
+				pluginsStatus.setVisibility( View.GONE );
+				pluginsStatus.setText( "" );
+			}
+		}
+
+		LayoutInflater inflater = LayoutInflater.from( this );
+		int rowCount = Math.min( plugins.size(), MAX_PLUGIN_ROWS );
+		for( int i = 0; i < rowCount; i++ )
+		{
+			final VxAddons.PluginEntry entry = plugins.get( i );
+			View row = inflater.inflate( R.layout.item_plugin, pluginsList, false );
+			TextView name = row.findViewById( R.id.plugin_name );
+			TextView path = row.findViewById( R.id.plugin_path );
+			Switch sw = row.findViewById( R.id.plugin_switch );
+
+			name.setText( entry.name );
+			name.setTextColor( getColor( entry.enabled ? R.color.vx_text : R.color.vx_muted ) );
+			path.setText( ( entry.enabled ? "plugins/" : "plugins/disabled/" ) + entry.relPath );
+			bindPluginSwitch( sw, entry, gamePath );
+			pluginsList.addView( row );
+		}
+
+		if( plugins.size() > MAX_PLUGIN_ROWS && pluginsStatus != null )
+		{
+			pluginsStatus.setVisibility( View.VISIBLE );
+			pluginsStatus.setText( getString( R.string.launcher_mods_plugins_truncated, MAX_PLUGIN_ROWS ) );
+		}
+	}
+
+	private void stylePluginSwitch( Switch sw, boolean enabled )
+	{
+		sw.setThumbTintList( ColorStateList.valueOf(
+				getColor( enabled ? R.color.vx_green : R.color.vx_muted_dim ) ) );
+		sw.setTrackTintList( ColorStateList.valueOf(
+				getColor( enabled ? R.color.vx_green_dim : R.color.vx_stroke_soft ) ) );
+	}
+
+	private void bindPluginSwitch( final Switch sw, final VxAddons.PluginEntry entry, final String gamePath )
+	{
+		sw.setOnCheckedChangeListener( null );
+		sw.setChecked( entry.enabled );
+		stylePluginSwitch( sw, entry.enabled );
+		sw.setOnCheckedChangeListener( ( button, checked ) ->
+		{
+			if( checked == entry.enabled )
+				return;
+			button.setEnabled( false );
+			new Thread( () ->
+			{
+				final boolean ok = VxAddons.setPluginEnabled( gamePath, entry.relPath, checked );
+				runOnUiThread( () ->
+				{
+					if( isFinishing() || isDestroyed() )
+						return;
+					button.setEnabled( true );
+					if( ok )
+					{
+						Toast.makeText( LauncherActivity.this,
+								getString( checked ? R.string.launcher_mods_plugin_on : R.string.launcher_mods_plugin_off,
+										entry.relPath ),
+								Toast.LENGTH_SHORT ).show();
+						refreshPlugins();
+					}
+					else
+					{
+						bindPluginSwitch( sw, entry, gamePath );
+						Toast.makeText( LauncherActivity.this,
+								getString( R.string.launcher_mods_plugin_move_failed, entry.relPath ),
+								Toast.LENGTH_LONG ).show();
+					}
+				} );
+			}, "vx-plugin-toggle" ).start();
+		} );
+	}
+
+	private void openAddonPicker()
+	{
+		String gamePath = GamePath != null ? GamePath.getText().toString().trim() : "";
+		if( gamePath.isEmpty() || !new File( gamePath ).isDirectory() )
+		{
+			Toast.makeText( this, R.string.launcher_mods_import_need_path, Toast.LENGTH_SHORT ).show();
+			return;
+		}
+
+		Intent intent = new Intent( Intent.ACTION_OPEN_DOCUMENT );
+		intent.addCategory( Intent.CATEGORY_OPENABLE );
+		intent.setType( "*/*" );
+		intent.addFlags( Intent.FLAG_GRANT_READ_URI_PERMISSION );
+		try
+		{
+			startActivityForResult( intent, REQUEST_IMPORT_ADDON );
+		}
+		catch( ActivityNotFoundException e )
+		{
+			Toast.makeText( this, R.string.launcher_mods_import_no_picker, Toast.LENGTH_SHORT ).show();
+		}
+	}
+
+	@Override
+	protected void onActivityResult( int requestCode, int resultCode, Intent data )
+	{
+		super.onActivityResult( requestCode, resultCode, data );
+		if( requestCode != REQUEST_IMPORT_ADDON || resultCode != RESULT_OK || data == null )
+			return;
+
+		final Uri uri = data.getData();
+		if( uri == null )
+			return;
+
+		final String gamePath = GamePath != null ? GamePath.getText().toString().trim() : "";
+		if( importStatus != null )
+		{
+			importStatus.setTextColor( getColor( R.color.vx_muted ) );
+			importStatus.setText( R.string.launcher_mods_import_busy );
+		}
+		if( buttonImportAddon != null )
+			buttonImportAddon.setEnabled( false );
+
+		new Thread( () ->
+		{
+			final VxAddonImport.Result result = VxAddonImport.importFromUri(
+					getApplicationContext(), gamePath, uri );
+			runOnUiThread( () ->
+			{
+				if( isFinishing() || isDestroyed() )
+					return;
+				if( buttonImportAddon != null )
+					buttonImportAddon.setEnabled( true );
+
+				if( result.ok )
+				{
+					String msg = getString( R.string.launcher_mods_import_done,
+							result.fileName, result.relativePath );
+					if( importStatus != null )
+					{
+						importStatus.setTextColor( getColor( R.color.vx_green ) );
+						importStatus.setText( msg );
+					}
+					Toast.makeText( LauncherActivity.this, msg, Toast.LENGTH_LONG ).show();
+					updateModsStatus( true );
+					refreshPlugins();
+				}
+				else
+				{
+					String msg = getString( R.string.launcher_mods_import_failed, result.message );
+					if( importStatus != null )
+					{
+						importStatus.setTextColor( getColor( R.color.vx_orange_hot ) );
+						importStatus.setText( msg );
+					}
+					Toast.makeText( LauncherActivity.this, msg, Toast.LENGTH_LONG ).show();
+				}
+			} );
+		}, "vx-addon-import" ).start();
 	}
 
 	//----------------------------------------------------------------------------------------
@@ -662,6 +904,7 @@ public class LauncherActivity extends Activity
 		super.onResume();
 		updateLaunchStatus();
 		updateModsStatus( true );
+		refreshPlugins();
 		new Thread( () ->
 		{
 			final String authMode = resolveAuthMode();

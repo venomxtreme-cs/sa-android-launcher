@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginTop="6dp"
+	android:background="@drawable/plugin_row"
+	android:gravity="center_vertical"
+	android:orientation="horizontal"
+	android:paddingLeft="10dp"
+	android:paddingTop="7dp"
+	android:paddingRight="6dp"
+	android:paddingBottom="7dp">
+
+	<LinearLayout
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:orientation="vertical">
+
+		<TextView
+			android:id="@+id/plugin_name"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:fontFamily="sans-serif-condensed"
+			android:includeFontPadding="false"
+			android:maxLines="1"
+			android:textColor="@color/vx_text"
+			android:textSize="11sp"
+			android:textStyle="bold" />
+
+		<TextView
+			android:id="@+id/plugin_path"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="2dp"
+			android:ellipsize="middle"
+			android:fontFamily="monospace"
+			android:includeFontPadding="false"
+			android:maxLines="1"
+			android:textColor="@color/vx_muted_dim"
+			android:textSize="8.5sp" />
+	</LinearLayout>
+
+	<Switch
+		android:id="@+id/plugin_switch"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:thumbTint="@color/vx_green"
+		android:trackTint="@color/vx_green_dim" />
+</LinearLayout>

@@ -2,10 +2,16 @@ package me.nillerusr;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -37,6 +43,10 @@ public final class VxAddons
 	private static final String STAMP_FILE = ".vx_addons_stamp";
 	private static final int MAX_ENTRIES = 4096;
 	private static final long MAX_TOTAL_BYTES = 64L * 1024L * 1024L;
+	private static final int MAX_PLUGINS = 2048;
+	private static final int MAX_PLUGIN_SCAN = 8192;
+	private static final int MAX_PLUGIN_DEPTH = 8;
+	private static final long MAX_PLUGIN_BYTES = 32L * 1024L * 1024L;
 
 	private static final String SOURCEMOD_VDF =
 			"\"Metamod Plugin\"\n" +
@@ -44,6 +54,22 @@ public final class VxAddons
 			"\t\"alias\"\t\t\"sourcemod\"\n" +
 			"\t\"file\"\t\t\"addons/sourcemod/bin/sourcemod_mm\"\n" +
 			"}\n";
+
+	public static final class PluginEntry
+	{
+		/** Path relative to sourcemod/plugins, never prefixed with disabled/. */
+		public final String relPath;
+		/** File name without the .smx suffix, used as the row title. */
+		public final String name;
+		public final boolean enabled;
+
+		PluginEntry( String relPath, String name, boolean enabled )
+		{
+			this.relPath = relPath;
+			this.name = name;
+			this.enabled = enabled;
+		}
+	}
 
 	private VxAddons() {}
 
@@ -65,6 +91,16 @@ public final class VxAddons
 	public static File sourceModVdf( String gamePath )
 	{
 		return new File( addonsDir( gamePath ), "metamod/sourcemod.vdf" );
+	}
+
+	public static File pluginsDir( String gamePath )
+	{
+		return new File( addonsDir( gamePath ), "sourcemod/plugins" );
+	}
+
+	public static File disabledPluginsDir( String gamePath )
+	{
+		return new File( pluginsDir( gamePath ), "disabled" );
 	}
 
 	/**
@@ -115,6 +151,7 @@ public final class VxAddons
 	{
 		String[] dirs = {
 			"sourcemod/plugins",
+			"sourcemod/plugins/disabled",
 			"sourcemod/extensions",
 			"sourcemod/configs",
 			"sourcemod/gamedata",
@@ -296,9 +333,171 @@ public final class VxAddons
 		return count;
 	}
 
+	/**
+	 * Scan sourcemod/plugins and sourcemod/plugins/disabled for .smx files.
+	 * Nested plugin folders keep their relative path.  Bounded in both file
+	 * count and directory depth; unreadable directories are skipped.
+	 */
+	public static List<PluginEntry> listPlugins( String gamePath )
+	{
+		List<PluginEntry> out = new ArrayList<>();
+		if( gamePath == null || gamePath.isEmpty() )
+			return out;
+
+		File root = pluginsDir( gamePath );
+		if( !root.isDirectory() )
+			return out;
+
+		int[] scanned = { 0 };
+		scanPluginDir( root, "", true, 0, out, scanned );
+
+		File disabled = new File( root, "disabled" );
+		if( disabled.isDirectory() )
+			scanPluginDir( disabled, "", false, 0, out, scanned );
+
+		Collections.sort( out, ( a, b ) ->
+		{
+			if( a.enabled != b.enabled )
+				return a.enabled ? -1 : 1;
+			return a.relPath.compareToIgnoreCase( b.relPath );
+		} );
+		return out;
+	}
+
+	private static void scanPluginDir( File dir, String relPrefix, boolean scanEnabledRoot,
+			int depth, List<PluginEntry> out, int[] scanned )
+	{
+		if( depth > MAX_PLUGIN_DEPTH || out.size() >= MAX_PLUGINS )
+			return;
+
+		File[] files = dir.listFiles();
+		if( files == null )
+			return;
+
+		for( File f : files )
+		{
+			if( out.size() >= MAX_PLUGINS || ++scanned[ 0 ] > MAX_PLUGIN_SCAN )
+				return;
+
+			String fileName = f.getName();
+			if( f.isDirectory() )
+			{
+				// Only the top-level disabled/ folder is the move target.
+				if( depth == 0 && scanEnabledRoot && fileName.equalsIgnoreCase( "disabled" ) )
+					continue;
+				String next = relPrefix.isEmpty() ? fileName : relPrefix + "/" + fileName;
+				scanPluginDir( f, next, scanEnabledRoot, depth + 1, out, scanned );
+				continue;
+			}
+
+			if( !f.isFile() || !fileName.toLowerCase( Locale.US ).endsWith( ".smx" ) )
+				continue;
+
+			String rel = relPrefix.isEmpty() ? fileName : relPrefix + "/" + fileName;
+			String label = fileName.substring( 0, fileName.length() - 4 );
+			out.add( new PluginEntry( rel, label, scanEnabledRoot ) );
+		}
+	}
+
+	/**
+	 * Move a plugin between sourcemod/plugins and sourcemod/plugins/disabled.
+	 * The relative path is validated so callers can only touch .smx files under
+	 * the plugins tree.  Refuses to overwrite an existing destination file.
+	 */
+	public static boolean setPluginEnabled( String gamePath, String relPath, boolean enable )
+	{
+		if( gamePath == null || gamePath.isEmpty() )
+			return false;
+
+		String rel = normalizePluginRelative( relPath );
+		if( rel == null )
+			return false;
+
+		File enabledRoot = pluginsDir( gamePath );
+		File disabledRoot = new File( enabledRoot, "disabled" );
+		File source = new File( enable ? disabledRoot : enabledRoot, rel );
+		File dest = new File( enable ? enabledRoot : disabledRoot, rel );
+
+		if( !source.isFile() )
+			return false;
+		if( dest.exists() )
+			return false;
+
+		File parent = dest.getParentFile();
+		if( parent != null && !parent.isDirectory() && !parent.mkdirs() )
+			return false;
+
+		if( source.renameTo( dest ) )
+			return true;
+
+		try
+		{
+			copyPluginFile( source, dest );
+			if( !source.delete() )
+			{
+				dest.delete();
+				return false;
+			}
+			return true;
+		}
+		catch( IOException | SecurityException e )
+		{
+			Log.w( TAG, "plugin move failed: " + rel + " (" + e + ")" );
+			dest.delete();
+			return false;
+		}
+	}
+
+	private static String normalizePluginRelative( String relPath )
+	{
+		if( relPath == null )
+			return null;
+		String rel = relPath.trim().replace( '\\', '/' );
+		if( rel.isEmpty() || rel.startsWith( "/" ) )
+			return null;
+
+		String[] parts = rel.split( "/" );
+		if( parts.length == 0 || parts.length > MAX_PLUGIN_DEPTH + 1 )
+			return null;
+
+		for( int i = 0; i < parts.length; i++ )
+		{
+			String part = parts[ i ];
+			if( part.isEmpty() || part.equals( "." ) || part.equals( ".." ) )
+				return null;
+			if( i == 0 && part.equalsIgnoreCase( "disabled" ) )
+				return null;
+		}
+
+		if( !rel.toLowerCase( Locale.US ).endsWith( ".smx" ) )
+			return null;
+		return rel;
+	}
+
+	private static void copyPluginFile( File source, File dest ) throws IOException
+	{
+		long total = 0;
+		byte[] buf = new byte[ 8192 ];
+		try( InputStream in = new FileInputStream( source );
+				OutputStream out = new FileOutputStream( dest, false ) )
+		{
+			int n;
+			while( ( n = in.read( buf ) ) != -1 )
+			{
+				if( n == 0 )
+					continue;
+				total += n;
+				if( total > MAX_PLUGIN_BYTES )
+					throw new IOException( "plugin file too large" );
+				out.write( buf, 0, n );
+			}
+			out.flush();
+		}
+	}
+
 	private static String readSmallText( File file )
 	{
-		try( InputStream in = new java.io.FileInputStream( file ) )
+		try( InputStream in = new FileInputStream( file ) )
 		{
 			byte[] buf = new byte[ 128 ];
 			int n = in.read( buf );

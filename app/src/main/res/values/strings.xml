@@ -64,6 +64,28 @@
 	<string name="launcher_mods_files_missing" translatable="false">Addon files not extracted yet</string>
 	<string name="launcher_mods_files_failed" translatable="false">Addon extraction failed</string>
 
+	<!-- VX Mods tab plugins + addon import -->
+	<string name="launcher_mods_plugins_title" translatable="false">PLUGINS</string>
+	<string name="launcher_mods_plugins_detail" translatable="false">Switch a plugin off to move it to plugins/disabled. Switch it on to load it again.</string>
+	<string name="launcher_mods_plugins_count" translatable="false">%1$d ON / %2$d OFF</string>
+	<string name="launcher_mods_plugins_scanning" translatable="false">Scanning plugins...</string>
+	<string name="launcher_mods_plugins_empty" translatable="false">No .smx plugins found. Turn on SourceMod and extract addons first.</string>
+	<string name="launcher_mods_plugins_truncated" translatable="false">Showing first %1$d plugins.</string>
+	<string name="launcher_mods_plugin_on" translatable="false">Enabled %1$s</string>
+	<string name="launcher_mods_plugin_off" translatable="false">Disabled %1$s</string>
+	<string name="launcher_mods_plugin_move_failed" translatable="false">Could not move %1$s</string>
+	<string name="launcher_mods_import_title" translatable="false">ADDON FILE IMPORT</string>
+	<string name="launcher_mods_import_index" translatable="false">04</string>
+	<string name="launcher_mods_import_detail" translatable="false">Install or update a plugin, gamedata, translation, include, script or config. The launcher reads the type and puts it in the right folder.</string>
+	<string name="launcher_mods_import_routes" translatable="false">.smx plugins  |  .txt gamedata / phrases  |  .inc / .sp scripting  |  .cfg configs</string>
+	<string name="launcher_mods_import_button" translatable="false">IMPORT ADDON FILE</string>
+	<string name="launcher_mods_import_idle" translatable="false">Ready. Pick a file to install or update.</string>
+	<string name="launcher_mods_import_need_path" translatable="false">Set the game directory first.</string>
+	<string name="launcher_mods_import_no_picker" translatable="false">No file picker available.</string>
+	<string name="launcher_mods_import_busy" translatable="false">Importing...</string>
+	<string name="launcher_mods_import_done" translatable="false">Installed %1$s -> %2$s</string>
+	<string name="launcher_mods_import_failed" translatable="false">Import failed: %1$s</string>
+
 	<!-- VX system update gate -->
 	<string name="update_title" translatable="false">SYSTEM UPDATE</string>
 	<string name="update_tagline" translatable="false">SIGNED RELEASE CHANNEL</string>
